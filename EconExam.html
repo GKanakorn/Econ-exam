@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>เศรษฐศาสตร์เพื่อการดำเนินชีวิต - Quiz</title>
+    <style>
+      :root {
+        --bg: #edf3fb;
+        --panel: #f8fbff;
+        --card: #ffffff;
+        --line: #d9e7f7;
+        --text: #1a2942;
+        --muted: #526781;
+        --primary: #2f5f9e;
+        --primary-dark: #1f497d;
+        --chip: #e5eefb;
+        --chip-alt: #f1f6ff;
+        --correct: #dff5e6;
+        --correct-border: #2c8a5d;
+        --wrong: #f8d9d9;
+        --wrong-border: #c84a4a;
+        --selected: #edf5ff;
+        --selected-border: #2f5f9e;
+        --nav-bg: #f1f6ff;
+        --nav-item: #ddeaf9;
+        --nav-item-active: #2f5f9e;
+        --sidebar-bg: #1f3551;
+        --sidebar-text: #edf5ff;
+        --sidebar-muted: #bfd6f3;
+        --shadow-soft: 0 12px 28px rgba(31, 53, 81, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 64px;
+        background: linear-gradient(135deg, #e6eefc 0%, #d9e5f7 100%);
+        border-bottom: 1px solid rgba(47, 95, 158, 0.12);
+        padding: 0 18px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 180px;
+        padding: 8px 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2f5f9e, #1f497d);
+        color: white;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        box-shadow: 0 8px 20px rgba(47, 95, 158, 0.18);
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .page {
+        max-width: 1280px;
+        margin: 22px auto 0;
+        padding: 0 18px 24px;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        gap: 18px;
+        min-height: calc(100vh - 120px);
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, #233b5a 0%, #1b2f4d 100%);
+        border-radius: 20px;
+        padding: 12px 10px 12px;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(176, 201, 231, 0.18);
+      }
+
+      .question-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(28px, 1fr));
+        gap: 8px;
+        padding: 4px 4px 0;
+      }
+
+      .qn {
+        width: 100%;
+        height: 30px;
+        border: 1px solid rgba(147, 197, 253, 0.20);
+        border-radius: 9px;
+        background: rgba(255,255,255,0.08);
+        color: #edf5ff;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      .qn:hover {
+        transform: translateY(-1px);
+      }
+
+      .qn.active {
+        background: linear-gradient(135deg, #60a5fa, #2563eb);
+        border-color: #1d4ed8;
+        color: white;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+      }
+
+      .qn.correct {
+        background: linear-gradient(135deg, #6ad39a 0%, #36b36b 100%);
+        border-color: #1f874d;
+        color: #0a3d21;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25), 0 0 0 2px rgba(54, 179, 107, 0.18);
+      }
+
+      .qn.wrong {
+        background: linear-gradient(135deg, #ff9c9c 0%, #ef5f5f 100%);
+        border-color: #d23d3d;
+        color: #4b1111;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.24), 0 0 0 2px rgba(239, 95, 95, 0.18);
+      }
+
+      .legend {
+        margin-top: 18px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(147, 197, 253, 0.18);
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: grid;
+        gap: 8px;
+        color: #edf5ff;
+        font-size: 12px;
+      }
+
+      .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+
+      .legend-dot.correct { background: #36b36b; }
+      .legend-dot.wrong { background: #ef5f5f; }
+      .legend-dot.unanswered { background: rgba(255,255,255,0.12); border: 1px solid rgba(176, 201, 231, 0.7); }
+
+      .content {
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(148,163,184,0.18);
+        border-radius: 18px;
+        padding: 18px 22px 20px;
+        min-height: 600px;
+      }
+
+      .quiz-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+      }
+
+      .title-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+
+      .quiz-title {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        font-weight: 800;
+        color: var(--text);
+      }
+
+      .sub-title {
+        color: #64748b;
+        font-size: 12px;
+      }
+
+      .title-count {
+        background: #f0f4f7;
+        border: 1px solid rgba(148,163,184,0.2);
+        color: #4b5563;
+        border-radius: 999px;
+        padding: 7px 12px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .question-card {
+        background: linear-gradient(180deg, rgba(244, 248, 255, 0.98), rgba(236, 243, 252, 0.96));
+        border: 1px solid rgba(47, 95, 158, 0.16);
+        border-radius: 16px;
+        padding: 18px 18px 14px;
+        min-height: 420px;
+        box-shadow: 0 10px 24px rgba(30, 52, 88, 0.08);
+      }
+
+      .question-meta {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+
+      .question-category {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        margin: -4px 0 12px;
+        padding: 6px 10px;
+        border: 1px solid #c9dbf2;
+        border-radius: 999px;
+        background: var(--chip-alt);
+        color: #36577c;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .mode-dialog {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        background: rgba(15, 35, 62, 0.58);
+      }
+
+      .mode-dialog[hidden] { display: none; }
+
+      .mode-card {
+        width: min(520px, 100%);
+        padding: 28px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 22px 60px rgba(15, 35, 62, 0.3);
+      }
+
+      .mode-card h2 { margin: 0 0 8px; font-size: 22px; }
+      .mode-card p { margin: 0; color: var(--muted); line-height: 1.55; }
+      .mode-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+      .mode-option { min-height: 100px; padding: 16px; text-align: left; }
+      .mode-option strong, .mode-option span { display: block; }
+      .mode-option span { margin-top: 5px; font-size: 12px; font-weight: 500; line-height: 1.45; }
+
+      @media (max-width: 520px) {
+        .mode-actions { grid-template-columns: 1fr; }
+      }
+
+      .question-text {
+        font-size: clamp(16px, 1.8vw, 22px);
+        line-height: 1.5;
+        margin: 0 0 18px;
+        font-weight: 700;
+      }
+
+      .question-visual {
+        margin: 0 0 16px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+        max-width: 540px;
+      }
+
+      .question-visual img {
+        width: 100%;
+        max-height: 220px;
+        object-fit: contain;
+        display: block;
+        background: #f8fafc;
+      }
+
+      .option-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .option {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border: 1px solid #bfd8ff;
+        background: rgba(255,255,255,0.9);
+        border-radius: 12px;
+        min-height: 52px;
+        text-align: left;
+        padding: 12px 14px 12px 14px;
+        color: #1f2937;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.18s ease, transform 0.18s ease;
+      }
+
+      .option:hover {
+        border-color: rgba(46, 116, 232, 0.6);
+      }
+
+      .option-letter {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+        border-radius: 50%;
+        background: #eef2f4;
+        color: #475569;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin-right: 12px;
+        font-size: 14px;
+      }
+
+      .option-text {
+        flex: 1;
+        line-height: 1.45;
+      }
+
+      .option.selected {
+        border-color: var(--selected-border);
+        background: #edf6ff;
+        box-shadow: inset 0 0 0 1px rgba(45, 110, 200, 0.18);
+      }
+
+      .option.selected .option-letter {
+        background: var(--selected-border);
+        color: white;
+      }
+
+      .option.correct {
+        border-color: #1f874d;
+        background: linear-gradient(135deg, #d9f7e6 0%, #9fe4b9 100%);
+        box-shadow: inset 0 0 0 1px rgba(31, 135, 77, 0.24), 0 0 0 2px rgba(31, 135, 77, 0.08);
+      }
+
+      .option.correct .option-letter {
+        background: #1f874d;
+        color: white;
+      }
+
+      .option.wrong {
+        border-color: #d23d3d;
+        background: linear-gradient(135deg, #ffd1d1 0%, #f39a9a 100%);
+        box-shadow: inset 0 0 0 1px rgba(210, 61, 61, 0.24), 0 0 0 2px rgba(210, 61, 61, 0.08);
+      }
+
+      .option.wrong .option-letter {
+        background: #d23d3d;
+        color: white;
+      }
+
+      .result-panel {
+        display: none;
+      }
+
+      .result-panel.show {
+        display: block;
+      }
+
+      .result-card {
+        background: linear-gradient(180deg, #f9fbfd 0%, #edf4f7 100%);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 18px;
+        padding: 22px 18px;
+        box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+      }
+
+      .result-score {
+        font-size: 38px;
+        font-weight: 800;
+        color: var(--primary-dark);
+        margin: 8px 0 10px;
+      }
+
+      .result-detail {
+        color: #475569;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .result-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .nav-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 16px;
+      }
+
+      .btn {
+        border: 1px solid rgba(96, 165, 250, 0.5);
+        background: #fff;
+        color: #334155;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn.primary {
+        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        border-color: #1e40af;
+        color: white;
+        box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+      }
+
+      .btn:hover {
+        filter: brightness(0.99);
+      }
+
+      @media (max-width: 980px) {
+        .app-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .question-grid {
+          grid-template-columns: repeat(6, minmax(32px, 1fr));
+        }
+      }
+      /* Toast notifications */
+      #toast-container {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 9999;
+        pointer-events: none;
+      }
+      .toast {
+        pointer-events: auto;
+        min-width: 240px;
+        max-width: 420px;
+        background: rgba(20,20,20,0.9);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(12, 18, 36, 0.3);
+        font-size: 13px;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 220ms ease, transform 220ms ease;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      .toast.success { background: linear-gradient(90deg,#2d9f6a,#26a86b); }
+      .toast.error { background: linear-gradient(90deg,#d23d3d,#e85b5b); }
+      .toast.info { background: linear-gradient(90deg,#2563eb,#1d4ed8); }
+      /* Using-file badge */
+      .using-file-badge {
+        display: inline-block;
+        background: #eef2ff;
+        color: #1e3a8a;
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(30,58,138,0.08);
+        margin-left: 8px;
+        font-weight: 700;
+      }
+
+      /* Visual refresh */
+      :root {
+        --bg: #f5f7fb;
+        --text: #14213d;
+        --muted: #64748b;
+        --primary: #315fd4;
+        --primary-dark: #1e3a8a;
+        --shadow-soft: 0 18px 45px rgba(32, 56, 105, 0.13);
+      }
+
+      body {
+        background:
+          radial-gradient(circle at 8% 5%, rgba(147, 197, 253, 0.35), transparent 25rem),
+          radial-gradient(circle at 95% 94%, rgba(196, 181, 253, 0.28), transparent 30rem),
+          var(--bg);
+      }
+
+      .topbar {
+        height: 76px;
+        justify-content: flex-start;
+        background: rgba(255, 255, 255, 0.72);
+        border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand-badge {
+        min-width: 0;
+        padding: 10px 15px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #172554, #315fd4 72%, #5f8cff);
+        font-size: 11px;
+        letter-spacing: 0.13em;
+      }
+
+      .page { max-width: 1340px; margin-top: 30px; }
+      .app-shell { grid-template-columns: 230px minmax(0, 1fr); gap: 24px; }
+
+      .sidebar {
+        position: sticky;
+        top: 98px;
+        height: fit-content;
+        padding: 16px 14px;
+        border-radius: 22px;
+        background: linear-gradient(155deg, #13254a, #1e3a6f 55%, #315fd4 150%);
+        box-shadow: 0 18px 42px rgba(21, 43, 85, 0.22);
+      }
+
+      .sidebar-title {
+        margin: 2px 4px 14px;
+        color: #dbeafe;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .question-grid { gap: 9px; padding: 0; }
+      .qn {
+        height: 34px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.1);
+        transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+      }
+      .qn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.18); }
+      .qn.active { background: #fff; border-color: #fff; color: #1e3a8a; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+      .legend { margin-top: 20px; padding: 12px; border-radius: 14px; background: rgba(9, 24, 58, 0.28); }
+
+      .content {
+        min-height: 650px;
+        padding: 28px;
+        border: 1px solid rgba(255,255,255,.82);
+        border-radius: 24px;
+        background: rgba(255,255,255,.75);
+        box-shadow: var(--shadow-soft);
+        backdrop-filter: blur(15px);
+      }
+
+      .quiz-header { padding-bottom: 22px; }
+      .title-wrap { gap: 12px; }
+      .quiz-title { font-size: 25px; letter-spacing: .04em; }
+      .sub-title { font-size: 13px; }
+      .title-count { padding: 8px 13px; border-color: #dce5f3; background: #f8fafc; color: #334155; }
+
+      .question-card {
+        min-height: 520px;
+        padding: 30px;
+        border: 1px solid #e4ebf5;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #ffffff, #f7faff);
+        box-shadow: 0 14px 32px rgba(30, 58, 138, .07);
+      }
+      .question-meta { margin-bottom: 10px; color: #59709b; font-weight: 700; letter-spacing: .025em; }
+      .question-category { margin: 0 0 18px; padding: 7px 12px; border-color: #d8e5fb; background: #edf4ff; color: #29559a; }
+      .question-text { max-width: 950px; font-size: clamp(19px, 2vw, 26px); line-height: 1.55; margin-bottom: 25px; }
+      .option-list { gap: 11px; }
+      .option {
+        min-height: 62px;
+        padding: 13px 16px;
+        border-color: #dfe7f2;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 2px 0 rgba(15, 23, 42, .015);
+      }
+      .option:hover { transform: translateX(4px); border-color: #7ea5ec; box-shadow: 0 8px 18px rgba(49, 95, 212, .08); }
+      .option-letter { width: 34px; height: 34px; flex-basis: 34px; margin-right: 14px; background: #f1f5f9; color: #47617f; }
+      .option.selected { border-color: #5f8cff; background: #f1f6ff; }
+      .nav-row { margin-top: 24px; }
+      .btn { border-color: #d4dfef; border-radius: 12px; padding: 11px 17px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+      .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 7px 16px rgba(30,58,138,.12); }
+      .btn.primary { border-color: #315fd4; background: linear-gradient(135deg, #315fd4, #244ab0); box-shadow: 0 8px 18px rgba(49,95,212,.23); }
+
+      .mode-dialog { background: rgba(15, 27, 57, .58); backdrop-filter: blur(8px); }
+      .mode-card { padding: 32px; border: 1px solid rgba(255,255,255,.8); border-radius: 26px; background: linear-gradient(145deg, #fff, #f2f6ff); }
+      .mode-card h2 { color: #172554; font-size: 26px; }
+      .mode-actions { gap: 14px; }
+      .mode-option { min-height: 116px; border-radius: 16px; }
+      .mode-option strong { font-size: 18px; }
+
+      @media (max-width: 980px) {
+        .sidebar { position: static; }
+        .sidebar-title { display: none; }
+        .content { padding: 20px; }
+      }
+      @media (max-width: 620px) {
+        .topbar { height: 66px; }
+        .page { margin-top: 16px; padding: 0 12px 18px; }
+        .content { padding: 15px; border-radius: 18px; }
+        .quiz-header { align-items: flex-start; gap: 14px; flex-direction: column; }
+        .quiz-header > div:last-child { flex-wrap: wrap; }
+        .question-card { min-height: 480px; padding: 20px 16px; border-radius: 16px; }
+        .question-text { font-size: 19px; }
+        .option { font-size: 14px; }
+      }
+
+      /* Compact desktop layout: designed to fit a typical MacBook viewport. */
+      @media (min-width: 621px) {
+        .topbar { height: 58px; }
+        .brand-badge { padding: 8px 13px; font-size: 10px; }
+        .page { margin-top: 14px; padding-bottom: 14px; }
+        .app-shell { height: calc(100vh - 86px); min-height: 0; }
+        .sidebar { top: 72px; max-height: calc(100vh - 86px); overflow-y: auto; }
+        .qn { height: 30px; font-size: 11px; }
+        .legend { margin-top: 14px; padding: 10px; }
+        .content { height: 100%; min-height: 0; padding: 20px; }
+        .quiz-header { min-height: 42px; padding-bottom: 12px; }
+        .quiz-title { font-size: 21px; }
+        .sub-title { font-size: 12px; }
+        .title-count { padding: 6px 11px; }
+        .question-card {
+          display: flex;
+          flex-direction: column;
+          height: calc(100% - 42px);
+          min-height: 0;
+          padding: 20px 22px 16px;
+        }
+        .question-meta { margin-bottom: 6px; font-size: 12px; }
+        .question-category { margin-bottom: 10px; padding: 5px 10px; font-size: 11px; }
+        .question-text { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.42; margin-bottom: 14px; }
+        .question-visual { margin-bottom: 10px; }
+        .question-visual img { max-height: 145px; }
+        .option-list { gap: 8px; overflow-y: auto; }
+        .option { min-height: 47px; padding: 8px 12px; border-radius: 11px; font-size: 13px; }
+        .option-letter { width: 28px; height: 28px; flex-basis: 28px; margin-right: 10px; font-size: 12px; }
+        .option-text { line-height: 1.35; }
+        .result-panel.show { flex: 1; min-height: 0; overflow-y: auto; }
+        .nav-row { margin-top: auto; padding-top: 13px; }
+        .btn { padding: 9px 13px; font-size: 13px; }
+      }
+
+      .quiz-progress { min-width: 155px; }
+      .progress-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; color: #607394; font-size: 11px; font-weight: 700; }
+      .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #e4ebf5; }
+      .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f7df0, #315fd4); transition: width .25s ease; }
+      .streak-badge { padding: 7px 10px; border-radius: 10px; background: #fff4df; color: #a85609; font-size: 12px; font-weight: 800; white-space: nowrap; }
+      .result-streak { display: inline-block; margin: 2px 0 16px; padding: 7px 11px; border-radius: 10px; background: #fff4df; color: #9a4e08; font-size: 13px; font-weight: 800; }
+      .category-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+      .category-item { padding: 10px 11px; border: 1px solid #e1e8f3; border-radius: 12px; background: rgba(255,255,255,.82); }
+      .category-name { overflow: hidden; color: #435a7c; font-size: 11px; font-weight: 700; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+      .category-stat { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; color: #1e3a5f; font-size: 13px; font-weight: 800; }
+      .review-level { padding: 3px 7px; border-radius: 999px; background: #e6f6ed; color: #197247; font-size: 10px; white-space: nowrap; }
+      .review-level.review { background: #fff0d7; color: #a75609; }
+      .review-level.priority { background: #ffeaeb; color: #b4232d; }
+      .result-panel.show { overflow-y: auto; }
+      .result-card { padding: 18px; }
+
+      @media (max-width: 620px) {
+        .category-summary { grid-template-columns: 1fr; }
+        .quiz-progress { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand-badge">MOCK EXAM ECON FOR BETTER LIVING</div>
+    </header>
+
+    <main class="page">
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="sidebar-title">Question Navigator</div>
+          <div id="question-grid" class="question-grid"></div>
+          <div class="legend">
+            <div class="legend-row"><span class="legend-dot correct"></span> Correct - ถูก</div>
+            <div class="legend-row"><span class="legend-dot wrong"></span> Incorrect - ผิด</div>
+            <div class="legend-row"><span class="legend-dot unanswered"></span> Unanswered - ไม่ตอบ</div>
+          </div>
+        </aside>
+
+        <section class="content">
+          <div class="quiz-header">
+            <div class="title-wrap">
+              <h1 class="quiz-title">ECON</h1>
+              <span class="sub-title">เศรษฐศาสตร์เพื่อการดำเนินชีวิต</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="quiz-progress" aria-label="ความคืบหน้าการทำข้อสอบ">
+                <div class="progress-label"><span id="progress-status">ตอบแล้ว 0/0</span><span id="progress-percent">0%</span></div>
+                <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+              </div>
+              <div id="streak-badge" class="streak-badge">🔥 Streak 0</div>
+              <div id="count-badge" class="title-count">0 / 0</div>
+              <button id="load-file-btn" class="btn" type="button">Load exam (offline)</button>
+              <span id="using-file-badge" class="using-file-badge" style="display:none;">Using: —</span>
+              <label id="auto-reload-label" style="display:none;align-items:center;gap:6px;font-size:13px;color:#334155;margin-left:6px;">
+                <input id="auto-reload-toggle" type="checkbox" style="width:16px;height:16px;vertical-align:middle;margin-right:6px;" /> Auto-reload
+              </label>
+            </div>
+          </div>
+
+          <div class="question-card">
+            <div id="question-meta" class="question-meta">Question 1 / 1</div>
+            <div id="question-category" class="question-category" style="display:none;"></div>
+            <h2 id="question-text" class="question-text">Loading...</h2>
+            <div id="question-visual" class="question-visual" style="display:none;"></div>
+            <div id="option-list" class="option-list"></div>
+
+            <div id="result-panel" class="result-panel">
+              <div class="result-card">
+                <div class="question-meta">ผลคะแนนสุดท้าย</div>
+                <div id="result-score" class="result-score">0 / 0</div>
+                <div id="result-detail" class="result-detail">คุณยังไม่ได้ทำข้อสอบครบทุกข้อ</div>
+                <div id="result-streak" class="result-streak">🔥 Streak สูงสุด 0 ข้อ</div>
+                <div id="category-summary" class="category-summary"></div>
+                <div class="result-actions">
+                  <button id="review-btn" class="btn" type="button">Review</button>
+                  <button id="restart-btn" class="btn primary" type="button">ทำใหม่</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="nav-row">
+              <button id="prev-btn" class="btn" type="button">← Previous</button>
+              <button id="next-btn" class="btn primary" type="button">Next →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="mode-dialog" class="mode-dialog" role="dialog" aria-modal="true" aria-labelledby="mode-title">
+      <div class="mode-card">
+        <h2 id="mode-title">เลือกรูปแบบข้อสอบ</h2>
+        <p>เลือกก่อนเริ่มทำข้อสอบ โดยสามารถเปลี่ยนเป็นชุดข้อสอบใหม่ได้เมื่อกด “ทำใหม่”</p>
+        <div class="mode-actions">
+          <button id="basic-mode-btn" class="btn mode-option" type="button">
+            <strong>Basic</strong>
+            <span>เรียงข้อสอบตามค่า ID ในไฟล์ JSON</span>
+          </button>
+          <button id="random-mode-btn" class="btn primary mode-option" type="button">
+            <strong>Random</strong>
+            <span>สับทั้งลำดับข้อและช้อยส์ พร้อมแสดง ID เพื่อใช้ตรวจทาน</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+      const QUESTIONS = [{"id": 6, "question": "ความเป็นธรรมในการค้า หมายถึงอะไร?", "options": ["การรับทราบข้อมูลที่จำเป็นและเป็นจริงในการตัดสินใจซื้อขายสินค้า การคุ้มครองสุขอนามัยของผู้บริโภค และการควบคุมให้เป็นไปตามความต้องการซื้อ", "การรับทราบข้อมูลที่จำเป็นและเป็นจริงในการตัดสินใจซื้อขายสินค้า การคุ้มครองสุขอนามัยของผู้บริโภค และการควบคุมให้มีการปฏิบัติตามความต้องการขาย", "การรับทราบข้อมูลที่จำเป็นและเป็นจริงในการตัดสินใจซื้อขายสินค้า การคุ้มครองสุขอนามัยของผู้ผลิต และการควบคุมให้มีการปฏิบัติตามข้อกำหนด", "การรับทราบข้อมูลที่จำเป็นและเป็นจริงในการตัดสินใจซื้อขายสินค้า การคุ้มครองสุขอนามัยของผู้บริโภค และการควบคุมให้มีการปฏิบัติตามข้อกำหนด"], "answer": 3}, {"id": 7, "question": "ข้อใดถูกต้องเกี่ยวกับลักษณะของเส้นอุปสงค์?", "options": ["แบบจำลองอย่างง่ายกำหนดให้ปัจจัยอื่นๆ คงที่ ราคาเท่านั้นที่มีผลต่อการบริโภคสินค้า", "ราคาสินค้าสูงขึ้น ปริมาณความต้องการลดลง", "กราฟของเส้้นอุปสงค์จะลาดลงจากซ้ายไปขวา เป็นเส้นของผู้บริโภค", "ถูกทุกข้อ"], "answer": 3}, {"id": 8, "question": "ข้อใดคือกิจกรรมพื้นฐานทางเศรษฐกิจที่ท่านได้เรียนมา?", "options": ["การบริโภค การผลิต การส่งออก การแลกเปลี่ยน การกระจายรายได้", "การบริโภค การผลิต การลงทุน การนำเข้า แลกเปลี่ยน การกระจายอำนาจ", "การบริโภค การกู้ การลงทุน การออม การแลกเปลี่ยน การกระจายรายได้", "การบริโภค การผลิต การลงทุน การออม การแลกเปลี่ยน การกระจายรายได้"], "answer": 3}, {"id": 9, "question": "ตามคำตอบของกรณีตัวอย่างการจัดหาปุ๋ยราคาถูกว่าควรจะใช้กลไกภาครัฐ เอกชน หรือประชาสังคมเนื่องจากเหตุผลตามข้อใด?", "options": ["เพราะภาครัฐเป็นตัวช่วยให้มีการประสานงานลด ต้นทุนและเพิ่มอำนาจต่อรองให้เกษตรกร", "เพราะกลไกของรัฐทำให้เกษตรกรสามารถเลือกซื่อ สินค้าและบริการจากเอกชนที่มีประสิทธิภาพที่สุด", "เพราะภาครัฐเป็นตัวช่วยให้มีการประสานงานเพิ่ม ต้นทุนและเพิ่มอำนาจต่อรองให้เกษตรกร", "เพราะภาคประชาสังคมเป็นตัวช่วยให้มีการประสานงานลดต้นทุนและเพิ่มอำนาจต่อรองใจเกษตรกร และเพราะกลไกตลาดก็ทำให้เกษตรกรสามารถเลือกซื่อสินค้าและบริการจางเอกชนที่มีประสิทธิภาพที่สุด"], "answer": 3}, {"id": 10, "question": "การประหยัดทางขนาด คืออะไร?", "options": ["เมื่อเพิ่มปริมาณการผลิตแล้วทำให้ต้นทุนลดลง", "เมื่อเพิ่มปริมาณการผลิตแล้วทำให้ราคาเพิ่มขึ้น", "เมื่อเพิ่มปริมาณการผลิตแล้วทำให้ต้นทุนคงที่", "เมื่อเพิ่มปริมาณการผลิตแล้วทำให้ต้นทุนสูงขึ้น"], "answer": 0}, {"id": 11, "question": "ผลตอบแทนของปัจจัยการผลิตทางเศรษฐศาสตร์ด้านปัจจัยทุนคืออะไร?", "options": ["อัตราค่าเช่า", "อัตราค่าจ้าง", "อัตราดอกเบี้ย", "กำไร"], "answer": 2}, {"id": 12, "question": "ข้อใดคือสูตรการคำนวณ ผลิตภัณฑ์มวลรวมในประเทศ (Gross Domestic Product) ที่ถูกต้อง", "options": ["GDP= C+I+G+(M-X)", "GDP= C+I-G+(X-M)", "GDP= C+I+G+(X-M)", "GDP= C-I-G+(X-M)"], "answer": 2}, {"id": 13, "question": "ข้อใดคือข้อเด่นของการจัดการเศรษฐกิจโดยใช้กลไกภาคเอกชน?", "options": ["การลดความล่าช้าและต้นทุน ในการตัดสินใจ", "การลดต้นทุนในการควบคุมพฤติกรรมทางเศรษฐกิจให้ถูกต้องของสมาชิก", "เสริมสร้างความเป็นธรรมและความเท่าเทียมกัน ในชุมชนและสังคม", "การลดความล่าช้าและต้นทุนในการตัดสินใจและการลดต้นทุนในการควบคุมพฤติกรรมทาเศรษฐกิจให้ถูกต้องของสมาชิก"], "answer": 3}, {"id": 14, "question": "ข้อใดคือสมการการออมที่ถูกต้อง?", "options": ["การออม=รายได้ - ค่าใช้จ่าย", "การออม=รายได้ - การบริโภค", "การออม=รายได้ + การบริโภค", "การออม=รายได้ * การบริโภค"], "answer": 1}, {"id": 15, "question": "ข้อใดคือวัตถุประสงค์ของการจัดตั้งรัฐวิสาหกิจ?", "options": ["เพื่อผลิตสินค้าจำพวกสาธารณูปโภค", "เพื่อผลิตหรือจัดหาสินค้าที่จะช่วยรักษาราคาให้มีเสถียรภาพ", "เพื่อผลิตสินค้าหรือบริการที่จะช่วยกระตุ้นการลงทุกของภาคเอกชน", "ถูกทุกข้อ"], "answer": 3}, {"id": 16, "question": "ในยามเศรษฐกิจไม่ดีเราควรใช้นโยบายการเงินแบบใด?", "options": ["ลดอัตราดอกเบี้ย", "เพิ่มการใช้จ่ายรัฐบาลและลดภาษี", "เพิ่มภาษี", "ถูกทุกข้อ"], "answer": 0}, {"id": 17, "question": "ปัจจุบันในการจัดให้มีสถานีดับเพลิงของชุมชนและสังคมของท่านใช้กลไกใดเป็นหลักในการ จัดการเศรษฐกิจในระดับชุมชนและสังคมในปัจจุบัน?", "options": ["กลไกภาครัฐ", "กลไกภาคเอกชน", "กลไกภาคประชาสังคม", "ใช้ได้ทุกกลไก"], "answer": 0}, {"id": 18, "question": "ข้อใดมีผลทำให้การออมลดลงมากที่สุด?", "options": ["การบริโภคเพิ่มขึ้น", "รายได้ลดลง", "รายได้เพิ่มขึ้น", "ทั้งการบริโภคเพิ่มขึ้นและรายได้ลดลง"], "answer": 3}, {"id": 19, "question": "ข้อใดถูกต้องเกี่ยวกับรัฐวิสาหกิจ?", "options": ["องค์กรที่รัฐบาลเป็นเจ้าของ หรือถือหุ้นอยู่มากกว่า ร้อยละ 50 ไม่แสวงหากำไร มีลักษณะกึ่งราชการกี่งเอกชน", "องค์กรที่รัฐบาลเป็นเจ้าของ หรือถือหุ้นอยู่มากกว่า ร้อยละ 51 สามารถหากำไรได้มีลักษณะกึ่งราชการกี่งเอกชน", "องค์กรที่รัฐบาลและเอกชนเป็นเจ้าของ หรือถือหุ้นอยู่มากกว่า ร้อยละ 51 สามารถหากำไรได้มีลักษณะกึ่งราชการกึ่งเอกชน", "องค์กรที่รัฐบาลเป็นเจ้าของ หรือถือหุ้นอยู่มากกว่า ร้อยละ 50 สามารถหากำไรได้มีลักษณะกึ่งราชการกึ่งเอกชน"], "answer": 3}, {"id": 20, "question": "คุณลักษณะเฉพาะของการควบคุมและแทรกแข่งในการจัดการเศรษฐกิจทั้ง 3 กลไก ข้อใดสรุปได้ถูกต้อง?", "options": ["ภาครัฐใช้การสูญเสียทางการเงิน, ภาคเอกชนใช้การสูญเสียทางการเงิน, ภาคประชาสังคมใช้แรงกดดันทางสังคม", "ภาครัฐใช้อำนาจทางกฎหมายของภาครัฐ, ภาคเอกชน ใช้อำนาจทางกฎหมายของภาครัฐ, ภาคประชาสังคม ใช้แรงกดดันทางสังคม", "ภาครัฐใช้อำนาจทางกฎหมายของภาครัฐ, ภาคเอกชน ใช้การสูญเสียทางการเงิน, ภาคประชาสังคม ใช้อำนาจทางกฎหมายของภาครัฐ", "ภาครัฐใช้อำนาจทางกฎหมายของภาครัฐ, ภาคเอกชน ใช้การสูญเสียทางการเงิน, ภาคประชาสังคม ใช้แรงกดดันทางสังคม"], "answer": 3}, {"id": 21, "question": "จากกราฟ เส้น A2 แทนด้วยอะไร?", "image": "images/graph_supply_demand.png", "options": ["ความต้องการซื้อสินค้าและบริการ", "ความต้องการขายสินค้าและบริการ", "ดุลยภาพของสินค้าและบริการ", "ไม่มีข้อใดถูก"], "answer": 0}, {"id": 22, "question": "ข้อใดเป็นแนวคิดเกี่ยวกับความเป็นมนุษย์ทุกประเด็น ตามที่ท่านได้เรียนมา?", "options": ["แนวคิดบริโภคนิยม แนวคิดอรรถประโยชน์นิยมแนวคิดปฏิฐานนิยม", "แนวคิดนิยม แนวคิดอรรถประโยชน์นิยม แนวคิดปฏิฐานนิยม", "แนวคิดปัจเจกชน แนวคิดอรรถประโยชน์นิยมแนวคิดปฏิฐานนิยม", "แนวคิดมนุษยนิยม แนวคิดอรรถประโยชน์นิยมแนวคิดปฏิฐานนยม"], "answer": 3}, {"id": 23, "question": "ข้อใดคือวัตถุประสงค์ของการจัดการเศรษฐกิจในระดับชุมชนและสังคมที่ถูกต้อง?", "options": ["การเสริมสร้างความเจริญเติบโตทางเศรษฐกิจให้มีเสถียรภาพ และใช้ทรัพยากรธรรมชาติต่าง ๆ อย่างยั่งยืน ลดเงินเฟ้อ มีการจัดหาสินค้าสาธารณะและพัฒนาทรัพยากรมนุษย์", "การเสริมสร้างความเจริญเติบโตทางเศรษฐกิจให้มีเสถียรภาพ และใช้ทรัพยากรธรรมชาติต่าง ๆ อย่างยั่งยืน เพิ่มการศึกษา มีการจัดหาสินค้าสาธารณะและพัฒนาทรัพยากรมนุษย์", "การเสริมสร้างความเจริญเติบโตทางเศรษฐกิจให้มีเสถียรภาพ และใช้ทรัพยากรธรรมชาติต่าง ๆ อย่างยั่งยืน เพิ่มระดับสาธรณะสุข มีการจัดหาสินค้าสาธารณะและพัฒนาทรัพยากรมนุษย์", "การเสริมสร้างความเจริญเติบโตทางเศรษฐกิจให้มีเสถียรภาพ และใช้ทรัพยากรธรรมชาติต่าง ๆ อย่างยั่งยืน มีความเป็นธรรมและเท่าเทียมกันในสังคม มีการจัดหาสินค้าสาธารณะและพัฒนาทรัพยากรมนุษย์"], "answer": 3}, {"id": 24, "question": "ข้อใดไม่ถูกต้องเมื่อพูดถึงเรื่องเศรษฐกิจการแข่งขัน?", "options": ["นักเศรษฐศาสตร์ชาวสกอตแลนด์เป็นผู้คิดค้น", "หนังสือ 'ความมั่งคั่งของประชาชาติ' (The Wealth of Nations) โดยมุ่งเน้น ระบบตลาดเสรี เน้นความมีเสรีภาพของเอกชน ในการทำกิจกรรมต่างๆ", "รัฐบาลควรเข้าแทรกแซง", "ให้เศรษฐกิจเป็นไปตามความต้องการของอุปสงค์และอุปทาน"], "answer": 2}, {"id": 25, "question": "ข้อใดคือปัญหาเศรษฐกิจขั้นพื้นฐานที่ท่านได้ศึกษามา?", "options": ["ผลิตอะไร? ผลิตอย่างไร? ผลิตเท่าไหร่? จัดสรรอย่างไร?", "กินอะไร? ผลิตอย่างไร? ออมเท่าไหร่? จัดสรรอย่างไร?", "ผลิตอะไร? ต้นทุนเท่าไหร่? ออมเท่าไหร่? จัดสรรอย่างไร?", "ผลิตอะไร? ผลิตอย่างไร? ผลิตเท่าไหร่? เก็บให้ใครอย่างไร?"], "answer": 0}, {"id": 26, "question": "ข้อใดคือลักษณะที่สำคัญของระบบเศรษฐกิจการแข่งขัน?", "options": ["มีการแข่งขันโดยเสรีดำเนินการโดยรัฐและรัฐมีกรรมสิทธิ์ในทรัพย์สินและปัจจัยการผลิต กลไกภาษีมีหน้าที่ควบคุมเศรษฐกิจ รัฐบาลควรแทรกแซงกิจการของเอกชน", "มีการแข่งขันโดยเสรีดำเนินการโดยเอกชนและรัฐมีกรรมสิทธิ์ในทรัพย์สินและปัจจัยการผลิต กลไกภาษีมีหน้าที่ควบคุมเศรษฐกิจ รัฐบาลไม่แทรกแซงกิจการของเอกชน", "มีการแข่งขันโดยเสรีดำเนินการโดยรัฐและเอกชนมีกรรมสิทธิ์ในทรัพย์สินและปัจจัยการผลิต กลไกภาษีมีหน้าที่ควบคุมเศรษฐกิจ รัฐบาลไม่แทรกแซงกิจการของเอกชน", "มีการแข่งขันโดยเสรีดำเนินการโดยเอกชนและเอกชนมีกรรมสิทธิ์ในทรัพย์สินและปัจจัยการผลิต กลไกภาษีมีหน้าที่ควบคุมเศรษฐกิจ รัฐบาลไม่แทรกแซงกิจการของเอกชน"], "answer": 3}, {"id": 27, "question": "แนวคิดเกี่ยวกับความเป็นมนุษย์แบบใดที่มีลักษณะดังต่อไปนี้ \"ขานรับกระแสฟิสิกส์ของนิวตัน เอกภพทั้งหมดถูกจัดไว้ในสภาพที่เคลื่อนไหว และการเคลื่อนไหวนั้นมีสภาพต่อเนื่อง เสมือนเครื่องจักรที่ถูกควบคุมโดยกฎอันคงที่ เปรียบกับมนุษย์ที่เป็นเหมือนเครื่องจักรกล และฟิสิกส์ของจักรวาลมีมนุษย์เป็นเพียงกลไกส่วนหนึ่ง\"?", "options": ["แนวคิดมนุษยนิยม", "มีแนวคิดอรรถประโยชน์นิยม", "แนวคิดปฏิฐานนิยม", "แนวคิดบริโภคนิยม"], "answer": 2}, {"id": 28, "question": "กลุ่มอามิชมีลักษณะใกล้เคียงกับองค์กรใดในประเทศไทย?", "options": ["กลุ่มสหกรณ์", "กลุ่มสันติอโศก", "กลุ่มทำการเกษตร", "กลุ่มเลี้ยงสัตว์"], "answer": 1}, {"id": 29, "question": "องค์การธุรกิจในประเทศไทยอาจแบ่งกว้างๆ ได้ 5 ลักษณะ ข้อใดถูกต้อง?", "options": ["เจ้าของคนเดียว-หุ้นส่วน-บริษัทจำกัด-สหกรณ์-รัฐบาล", "เจ้าของคนเดียว-หุ้นส่วน-บริษัทมหาชน-สหกรณ์-รัฐวิสาหกิจ", "เจ้าของคนเดียว-นิติบุคคล-บริษัทมหาชน-สหกรณ์-รัฐวิสาหกิจ", "เจ้าของคนเดียว-หุ้นส่วน-บริษัทจำกัด-สหกรณ์-รัฐวิสาหกิจ"], "answer": 3}, {"id": 30, "question": "กลไกในการจัดการเศรษฐกิจระดับชุมชนและสังคมที่เรียกว่า \"ภาคที่ 3 ของภาคีในการพัฒนา\" (the third sector) คือกลไกใด?", "options": ["ภาครัฐ", "ภาคเอกชน", "ภาคประชาสังคม", "ไม่มีข้อใดถูก"], "answer": 2}, {"id": 31, "question": "การปรับประยุกต์ใช้หลักการเศรษฐกิจพอเพียงจะต้องประกอบด้วยเงื่อนไขพื้นฐานข้อใด?", "options": ["มีความรู้ มีเมตตา", "มีความรู้ มีธรรมะ", "มีความรู้ มีคุณธรรม", "มีความรู้ มีจริยธรรม"], "answer": 2}, {"id": 32, "question": "โดยทั่วไปครัวเรือนแบ่งเป็น 4 ประเภท ข้อใดไม่ถูกต้อง?", "options": ["ครัวเรือนปกติ", "ครัวเรือนที่เป็นหม้าย", "ครัวเรือนเดียว คือ ครัวเรือนที่มีเพียงคนเดียวในบ้าน", "ครัวเรือนที่มีสมาชิก 5 คนขึ้นไป แต่เกียวข้อง กันทางสายเลือด"], "answer": 3}, {"id": 33, "question": "ข้อใดคือความเป็นมนุษย์ในเชิงรูปธรรมที่ไม่ถูกต้อง?", "options": ["มนุษย์เป็นสิ่งมีชีวิตชนิดหนึ่ง", "มีท่าเดินตัวตรง (Upright gait)", "ต้องมีรายได้เพื่อการบริโภค", "มีโครงสร้างรยางค์ที่ก่อให้เกิดความคล่องแคล่ว และเคลื่อนไหวได้อย่างอิสระ"], "answer": 2}, {"id": 34, "question": "ข้อใดคือความหมายของสหภาพศุลกากร?", "options": ["เป็นเขตการค้าเสรีทีเรียกเก็บภาษีมูลค่าเพิ่มกับประเทศนอกกลุ่ม ในอัตราเดียวกัน", "เป็นตลาดร่วมทีเรียกเก็บภาษีมูลค่าเพิ่มกับประเทศนอกกลุ่ม ในอัตราเดียวกัน", "เป็นสหภาพทางเศรษฐกิจที่ไม่เรียกเก็บภาษีศุลกากรกับประเทศนอกกลุ่ม", "การรวมกลุ่มทางเศรษฐกิจที่ไม่มีการเก็บภาษีศุลกากรระหว่างกันและไม่มีการจำกัดปริมาณ สินค้านำเข้าของประเทศ เป็นเขตการค้าเสริทีเรียกเก็บภาษีศุลกากรกับประเทศนอกกลุ่มในอัตราเดียวกัน"], "answer": 3}, {"id": 35, "question": "ในยามเศรษฐกิจดี (ถ้าเกิดภาวะอุปสงค์ของสินค้าและบริการสูงเกินศักยภาพการผลิต) เราควรใช้นโยบายการเงินแบบใด?", "options": ["แบบหดตัว", "แบบขยายตัว", "เพิ่มการใช้จ่ายรัฐบาลและเพิ่มภาษี", "ไม่มีข้อใดถูก"], "answer": 0}, {"id": 36, "question": "วิถีทางการจัดการเศรษฐกิจมีลักษณะที่กำหนดมาจากเบื้องบน ให้เบื้องล่างปฏิบัติ (top-down approach)?", "options": ["ภาครัฐ", "ภาคเอกชน", "ภาคประชาสังคม", "ไม่มีข้อใดถูก"], "answer": 0}, {"id": 37, "question": "แนวคิดเกี่ยวกับความเป็นมนุษย์แบบใด ที่อยู่ภายใต้หลักการสำคัญ 2 ประการ คือความเจ็บปวดและความเพลิดเพลิน?", "options": ["แนวคิดมนุษยนิยม", "แนวคิดอรรถประโยชน์นิยม", "แนวคิดปฏิฐานนิยม", "แนวคิดบริโภคนิยม"], "answer": 1}, {"id": 38, "question": "ข้อใดคือเกณฑ์ด้านจำนวนผู้ถือหุ้นของบริษัทจำกัดที่ถูกต้อง?", "options": ["บริษัทส่วนบุคคลมี 1 คนขึ้นไป แต่ไม่เกินจำนวนที่กฎหมายกำหนด", "บริษัทส่วนบุคคลมี 2 คนขึ้นไป แต่ไม่เกินจำนวนที่กฎหมายกำหนด", "บริษัทส่วนบุคคลมี 3 คนขึ้นไป แต่ไม่เกินจำนวนที่กฎหมายกำหนด", "บริษัทส่วนบุคคลมี 4 คนขึ้นไป แต่ไม่เกินจำนวนที่กฎหมายกำหนด"], "answer": 3}, {"id": 39, "question": "แนวทางการจัดการเศรษฐกิจตามกลไกของรัฐ มีลักษณะการจัดการอย่างไร?", "options": ["ผ่านุกลไกของระบบราชการ อำนาจตัดสินใจอยู่ที่ข้าราชการ ใช้กฎระเบียบ มีการจัดการลักษณะที่กำหนดจากเบืองบนให้เบื้องล่างปฏิบัติ", "ผ่านกลไกของระบบราชการ อำนาจตัดสินใจอยู่ที่ประชาชน ใช้กฎระเบียบ มีการจัดการลักษณะที่กำหนดจากเบื้องบนให้เบื้องล่างปฏิบัติ", "N/A", "N/A"], "answer": 0}, {"id": 40, "question": "วิถีการดำเนินงานเป็นลักษณะการพัฒนาร่วมกันคือลักษณะใด?", "options": ["bottom-up approach", "individualistic approach", "top-down approach", "ถูกทุกข้อ"], "answer": 1}, {"id": 41, "question": "ข้อใดคือ สินทรัพย์ที่ใช้ร่วมกัน", "options": ["Line application", "เรือท่องเที่ยวข้ามมหาสมุทรh", "ทรัพยากรน้ำ ป่าไม้ ประมง", "Microsoft team"], "answer": 2}, {"id": 42, "question": "ข้อใดคือลักษณะของบริษัทจำกัดที่ถูกต้อง?", "options": ["เป็นหน่วยธุรกิจทีเลิกส้มได้ยากกว่าบริษัทเจ้าของคนเดียวและห่างหันสวน การเลกต้องเป็นไปตามกฎหมายเท่านน", "เป็นหน่วยธุรกิจที่เลิกล้มได้ง่ายกว่าบริษัทเจ้าของคนเดียวและห้างหุ้นส่วน การเลิกต้องเป็นไปตามกฎหมายเท่านั้น", "เป็นหน่วยธุรกิจที่เลิกล้มได้ยากกว่าสหกรณ์ การเลิกไม่จำเป็นต้องเป็นไปตามกฎหมาย", "เป็นหน่วยธุรกิจที่เลิกล้มได้ง่ายกว่ารัฐวิสาหกิจ การเลิกต้องเป็นไปตามกฎหมายเท่านั้น"], "answer": 0}, {"id": 43, "question": "ผลตอบแทนของปัจจัยการผลิตทางเศรษฐศาสตร์ด้านผู้ประกอบการคืออะไร?", "options": ["อัตราค่าเช่า", "อัตราค่าจ้าง", "อัตราดอกเบี้ย", "กำไร"], "answer": 3}, {"id": 44, "question": "ข้อใดคือความหมายของตลาดร่วม?", "options": ["เป็นเขตการค้าเสรีและสหภาพเศรษฐกิจทีไม่สามารถเคลือนย้ายปัจจัยการผลิตต่าง ๆ ทังทาง ด้านทุน แรงงานและเทคโนโลยี รวมทั้งผู้ประกอบการได้โดยเสรี", "เป็นเขตการค้าเสรีและตลาดร่วมที่สามารถเคลื่อนย้ายปัจจัยการผลิตต่าง ๆ ทั้งทางด้าน ทุน แรงงานและเทค ในโลยี รวมทังผู้ประกอบการได้โดยเสรี", "เป็นเขตการค้าเสรีที่สามารถเคลื่อนย้ายปัจจัยการผลิตต่าง ๆ ทั้งทางด้านทุน แรงงานและเทคโนโลยีรวมทั้งผู้ประกอบการได้โดยเสรี", "เป็นเขตการค้าเสรีและสหภาพศุลกากรที่สามารถเคลื่อนย้ายปัจจัยการผลิตต่าง ๆ ทั้งทางด้านทุน แรงงานและเทคโนโลยี รวมทั้งผู้ประกอบการได้โดยเสรี"], "answer": 3}, {"id": 45, "question": "Q แทนด้วยสัญลักษณ์อะไรในกราฟ?", "image": "images/graph_supply_demand.png", "options": ["ปริมาณสินค้า", "จำนวนสินค้า", "ราคาสินค้า", "ดุลยภาพสินค้า"], "answer": 0}, {"id": 46, "question": "ข้อใดไม่ใช่ความขัดแย้งระหว่างส่วนย่อยกับส่วนรวมระดับชุมชน?", "options": ["ชุมชนที่เก็บของป่าเป็นอาชีพ", "ชุมชนชาวประมง", "การชมภาพยนตร์หรือการชมคอนเสิร์ต", "การจัดการระบบชลประทานหรือระบบเหมืองฝ่าย"], "answer": 1}, {"id": 47, "question": "ข้อใดไม่ถูกต้องในประเด็น ข้อเด่นของการจัดการเศรษฐกิจโดยใช้กลไกของประชาสังคม?", "options": ["สร้างความเป็นธรรม และความเท่าเทียมกันในชุมชนและสังคม", "ต้นทุนในการควบคุมต่ำกว่าและมีประสิทธิภาพมากกว่าการใช้กลไกภาครัฐ", "การร่วมมือร่วมใจกันของสมาชิกนำไปสู่การจัดหาบริการบางอย่างที่เอกชนไม่สนใจหรือภาพลักษณ์ไม่อาจจะหามาได้", "มีสมาชิกเข้าดำเนินกิจกรรมของชุมชนและสังคมจำนวนน้อย"], "answer": 3}, {"id": 48, "question": "ในการจัดสรรน้ำควรใช้กลไกใดเป็นหลักในการดำเนินการ เพื่อเป็นแนวทางที่ลดปัญหาความไม่เป็นธรรมในการจัดสรรน้ำและยังลดค่าใช้จ่ายในการควบคุมให้เป็นไปตามที่จัดสรร?", "options": ["กลไกภาครัฐ", "กลไกภาคเอกชน", "กลไกภาคประชาสังคม", "ใช้ทุกกลไก"], "answer": 2}, {"id": 49, "question": "ข้อใดเป็นความขัดแย้งระหว่างระดับจุลภาคกับมหภาค?", "options": ["การชมภาพยนตร์", "การชมคอนเสิร์ต", "การชมทีวีที่บ้านคนเดียว", "ถูกทั้งการชมภาพยนตร์และการชมคอนเสิร์ต"], "answer": 3}, {"id": 50, "question": "ถ้าสมมุติให้ Model ความต้องการซื้อหรือปริมาณอุปสงค์ของสินค้าชนิดหนึ่งเป็นฟังก์ชันของราคาสินค้า รายได้ต่อหัว และจำนวนประชากร (Qd = f(P, Y และ Pop)) โดยกำหนดให้สิ่งอื่น ๆ คงที่ ถ้ารายได้ต่อหัวเพิ่มขึ้น จะทำให้ปริมาณอุปสงค์เป็นอย่างไร?", "options": ["เพิ่มขึ้น", "ลดลง", "คงที่", "ไม่มีผลใดๆ"], "answer": 0}, {"id": 51, "question": "ข้อใดคือความหมายของเขตการค้าเสรี?", "options": ["เป็นการรวมกลุ่มเพื่อพยายามลดภาษีน้ำเข้า สินค้าระหว่างประเทศสมาชิกรวมถึงข้อตกลงจยกเลิกมาตรการที่เป็นอุปสรรคทางการค้าระหว่างกัน แต่ยังมีอิสระในการตั้งอัตราภาษีและมาตรการจำกัดทางการค้ากับประเทศนอกกลุ่ม", "N/A", "N/A", "N/A"], "answer": 0}, {"id": 52, "question": "ประเภทธุรกิจใด ที่มีจำนวนมากในประเทศกำลังพัฒนา?", "options": ["ธุรกิจเจ้าของคนเดียว", "บริษัทจำกัด", "สหกรณ์", "รัฐวิสาหกิจ"], "answer": 0}, {"id": 53, "question": "ข้อใดไม่ใช่คุณสมบัติของมนุษย์?", "options": ["ด้านการแข่งขัน", "ด้านความต้องการ", "ด้านความจำเป็น", "ด้านความคาดหวัง"], "answer": 0}, {"id": 54, "question": "ความเป็นธรรมในการเข้าถึงและครอบครองทรัพยากรธรรมชาติและสิ่งแวดล้อม หมายถึงข้อใด?", "options": ["การเปิดโอกาสให้สมาชิกเข้าถึงและครอบครองทรัพยากรธรรมชาติและสิ่งแวดล้อมโดยไม่สร้างผลร้ายหรือความเดือดร้อนให้กับสมาชิกคนอื่น", "การเปิดโอกาสให้สมาชิกบางคนเข้าถึงและครอบครองทรัพยากรธรรมชาติและสิ่งแวดล้องโดยไม่สร้างผลร้ายหรือความเดือดร้อนให้กับสมาชิกคนอื่น", "การเปิดโอกาสให้สมาชิกเข้าถึงและครอบครองทรัพยากรธรรมชาติและสิงแวดล้อม โดยสร้างผล ร้ายหรือความเดือดร้อนให้กับสมาชิกคนอื่น", "ไม่มีข้อใดถูก"], "answer": 0}, {"id": 55, "question": "เมื่อพิจารณาจากกรณีตัวอย่าง \"ชุมชนหาของป่า\" กรณีผู้บริหารชุมชนเลือกใช้กลไกภาคเอกชน ข้อใดถือเป็นข้อดีของการเลือกใช้กลไกของภาคเอกชน?", "options": ["มีต้นทุนในการตัดสินใจและการดูแลต่ำ", "อาจก่อให้เกิดความเป็นธรรมและเท่าเทียมกันทางสังคม", "ผู้ได้สัมปทานอาจเร่งหาประโยชน์ส่วนตนจนละเลยการอนุรักษ์ทรัพยากรธรรมชาติ", "การลงโทษสมาชิกอาจทำให้เกิดความขัดแย้งกับภาครัฐ"], "answer": 0}, {"id": 56, "question": "ระบบเศรษฐกิจที่เกิดขึ้นมีความซับซ้อน ในการศึกษาทางเศรษฐศาสตร์ เราจึงกำหนดข้อสมมุติเพื่อลดความยุ่งยากซับซ้อน เราเรียกว่าอะไร?", "options": ["หุ่นจำลอง", "แบบจำลอง", "N/A", "N/A"], "answer": 1}, {"id": 57, "question": "ความเป็นธรรมในการแข่งขัน หมายถึงอะไร?", "options": ["การเปิดโอกาสให้ผู้บริโภคสินค้าและบริการสามารถเข้าสู่ตลาดได้อย่างเสรี โดยปราศจาก ปัจจัยที่เอื้อประโยชน์แก่ผู้ผลิตบางราย", "การเปิดโอกาสให้ผู้ผลิตสินค้าและบริการสามารถเข้าสู่ตลาดได้อย่างเสรี โดยปราศจาก ปัจจัยที่เอื้อประโยชน์แก่ผู้ผลิตบางราย", "การเปิดโอกาสให้ผู้ผลิตสินค้าและบริการสามารถเข้าสู่ตลาดได้ยาก โดยมีปัจจัยที่เอื้อประโยชน์แก่ผู้ผลิตบางราย", "การเปิดโอกาสให้ผู้ผลิตสินค้าและบริการสามารถเข้าสูตลาดได้อย่างเสริ โดยปราศจาก ปัจจัยที่เอื่อประโยชน์แก่ผู้บริโภคทุกราย"], "answer": 1}, {"id": 58, "question": "ถ้าสมมุติให้ Model ความต้องการซื้อหรือปริมาณอุปสงค์ของสินค้าชนิดหนึ่งเป็นฟังก์ชันของราคาสินค้า รายได้ต่อหัว และจำนวนประชากร (Qd = f(P, Y และ Pop)) โดยกำหนดให้สิ่งอื่น ๆ คงที่ ถ้าราคาสินค้าเพิ่มขึ้นจะทำให้ปริมาณอุปสงค์เป็นอย่างไร?", "options": ["เพิ่มขึ้น", "ลดลง", "คงที่", "ไม่มีผลใดๆ"], "answer": 1}, {"id": 59, "question": "ข้อใดไม่ใช่เงื่อนไขการใช้ชีวิตร่วมกันในสังคมเศรษฐกิจ?", "options": ["การดำเนินกิจกรรมทางเศรษฐกิจด้วยความรู้ที่อยู่ในกรอบของจริยธรรม", "ผู้คนในสังคมมีความสมานฉันท์และยุติธรรมต่อกัน", "ผู้คนในสังคมมีเสรีภาพอย่างไม่ละเมิดต่อกัน", "การดำเนินการให้รัฐบาลเป็นผู้จัดสรรอย่างเที่ยงธรรม"], "answer": 3}, {"id": 60, "question": "สมาชิกในสังคมมีหน้าที่อะไรในกลไกภาครัฐ?", "options": ["ทำหน้าที่บริหารตัดสินใจกำกับดูแลและรับผิด ชอบการดำเนินการผ่านกระบวนการประชาธิปไต", "ดำเนินการตามที่รัฐบาลกลางและองค์กรปกครองส่วนท้องถิ่นตักสินใจและมอบหมาย", "แสดงความคิดเห็น ตรวจสอบการดำเนินการและคัดเลือกผู้ที่จะเข้ามาเป็นผู้บริหารชุมชนแลสังคม", "ไม่ต้องทำอะไร"], "answer": 2}, {"id": 61, "question": "ข้อใดไม่ใช่ปัจจัยการผลิตทางเศรษฐศาสตร์?", "options": ["ที่ดิน", "แรงงาน", "การโฆษณา", "ผู้ประกอบการ"], "answer": 2}, {"id": 62, "question": "ข้อใดไม่ถูกต้องเกี่ยวกับธุรกิจหุ้นส่วน?", "options": ["มีบุคคลตั้งแต่ 3 คนขึ้นไป ตกลงทำสัญญากัน ด้วยวาจาเท่านั้น", "ทุนทีน่ามาลงนันอาจเป็นเงิน สิงของ หรือทรัพย์สินอื่นก็ได้ เช่น ความรู้ ความชำนาญในการผลิต", "กระทำกิจการร่วมกัน", "มีความประสงค์จะแบ่งกำไร หรือร่วมเฉลี่ยขาดทุน"], "answer": 0}, {"id": 63, "question": "ในยามเศรษฐกิจไม่ดีเราควรใช้นโยบายการคลังแบบใด?", "options": ["ลดการใช้จ่ายรัฐบาลและเพิ่มภาษี", "เพิ่มการใช้จ่ายรัฐบาลและลดภาษี", "เพิ่มการใช้จ่ายรัฐบาลและเพิ่มภาษี", "ถูกทุกข้อ"], "answer": 1}, {"id": 64, "question": "ข้อใดไม่ใช่คุณสมบัติมนุษย์ด้านความคาดหวัง?", "options": ["ความคาดหวังเกิดจากการที่มนุษย์พิจารณาข้อมูลที่ีเกี่ยวกับอนาคต", "ความคาดหวังเกิดจากการพิจารณาว่าอนาคตคือ ส่วนที่ต่อเนื่องจากปัจจุบันและอดีต", "ความคาดหวังเกี่ยวข้องกับการประเมินมูลค่าสิ่งนั้นๆ ในรูปแบบ ราคา รายได้ ฯลฯ", "ความคาดหวังมีอิทธิพลต่อการตัดสินใจในปัจจุบัน เกี่ยวกับ การออม การบริโภค ซึ่งไม่ส่ง...."], "answer": 3}, {"id": 65, "question": "ข้อใดคือเกณฑ์ด้านจำนวนผู้ถือหุ้นของบริษัทมหาชนที่ถูกต้อง?", "options": ["ต้องมีผู้ถือหุ้นตั้งแต่ 5 คนขึ้นไป", "ต้องมีผู้ถือหุ้นตั้งแต่ 6 คนขึ้นไป", "ต้องมีผู้ถือหุ้นตั้งแต่ 7 คนขึ้นไป", "ต้องมีผู้ถือหุ้นตั้งแต่ 8 คนขึ้นไป"], "answer": 2}, {"id": 66, "question": "หลักการสำคัญของปรัชญาเศรษฐกิจพอเพียงประกอบด้วยอะไรบ้าง?", "options": ["ความพอประมาณ การมีน้ำใจ การมีที่ดิน", "ความพอประมาณ ความมีเหตุผล การมีภูมิคุ้มกันที่ดีในตัว", "ความพอประมาณ การมีทุน การมีที่ดินของตัวเอง", "ความพอประมาณ การพออยู่พอกิน การเคารพในตัวเอง"], "answer": 1}, {"id": 67, "question": "ข้อใดคือแนวทางการดำเนินชีวิตของมนุษย์ในระบบเศรษฐกิจ ตามที่ท่านได้ศึกษามา?", "options": ["การแข่งขัน", "การร่วมมือ", "การผสานระหว่างการแข่งขันและการร่วมมือ", "ถูกทุกข้อ"], "answer": 3}, {"id": 68, "question": "ข้อใดคือเกณฑ์ด้านสิทธิของผู้ถือหุ้นของบริษัทมหาชนที่ถูกต้อง?", "options": ["จำกัดสิทธิบางประการ", "ไม่จำกัดสิทธิ", "ระบุชัดเจนตามระเบียบของตลาดหลักทรัพย์", "ไม่มีข้อใดถูก"], "answer": 2}, {"id": 69, "question": "ข้อใดไม่ใช่ข้อเด่นของการจัดการเศรษฐกิจโดยใช้กลไกของภาครัฐ?", "options": ["ภาครัฐมาจากการคัดเลือกของประชาชน", "มีความเป็นกลางและรับผิดชอบต่อประชาชนโดยตรง", "มีความเฉียบขาด เพราะมีอำนาจบริหารและอำนาจของกฎหมายอยู่ในกลไกเดียวกัน", "การลดความล่าช้าและต้นทุนในการตัดสินใจ"], "answer": 3}, {"id": 70, "question": "การจัดการทรัพย์สินร่วมกัน (Common property right) คืออะไร?", "options": ["สินทรัพย์ที่สามารถจัดการการเข้ามาใช้ของสมาชิกรายต่างๆได้", "สินทรัพย์ที่ไม่สามารถจัดการการเข้ามาใช้ของสมาชิกรายต่างๆได้", "สินเชื่อที่ไม่สามารถจัดการการเข้ามาใช้ของสมาชิกรายต่างๆได้", "N/A"], "answer": 1}, {"id": 71, "question": "คุณลักษณะเฉพาะของวิธีการดำเนินการในการจัดการเศรษฐกิจทั้ง 3 กลไก ข้อใดสรุปได้ถูกต้อง?", "options": ["ภาครัฐใช้การสังการจากเบื้องบน, ภาคเอกชนใช้เฉพาะตน , ภาคประชาสังคมใช้พัฒนาจากรัฐ", "ภาครัฐใช้การสังการจากเบืองบน, ภาคเอกชน ใช้การสั่งการจากเบื้องบน, ภาคประชาสังคม ใช้พัฒนาจากเบื้องล่าง", "ภาครัฐใช้การสังการจากเบืองบน, ภาคเอกชนใช้เฉพาะตน , ภาคประชาสังคมใช้การสังการจากเบื่องบน", "ภาครัฐใช้การสังการจากเบืองบน, ภาคเอกชนใช้เฉพาะตน , ภาคประชาสังคมใช้พัฒนาจากเบื้องล่าง"], "answer": 3}, {"id": 72, "question": "เมื่อพูดถึง \"เหตุผลทางเศรษฐศาสตร์ของความร่วมมือกัน\" ข้อใดถูกต้อง?", "options": ["การประหยัดทางขนาด", "การจัดการทรัพย์สินร่วมกัน", "การเพิ่มทางเลือกและอำนาจต่อรองทางเศรษฐกิจ", "ถูกทุกข้อที่กล่าวมา"], "answer": 3}, {"id": 73, "question": "ข้อใดเป็นหัวข้อที่เกี่ยวข้องกับ \"เศรษฐศาสตร์มหภาค\"?", "options": ["การว่างงาน", "ภาวะเงินเฟ้อ", "นโยบายการเงินการคลัง", "ถูกทุกข้อ"], "answer": 3}, {"id": 74, "question": "ข้อใดคือความหมายของห้างหุ้นส่วนสามัญที่ถูกต้อง?", "options": ["ห้างหุ้นส่วนที่ประกอบด้วยผู้เป็นหุ้นส่วนทุกคนต้องรับผิดชอบในหนี้สินทั้งหมดโดยจำกัดจำนวน", "ห้างหุ้นส่วนที่ประกอบด้วยผู้เป็นหุ้นส่วนบางคนต้องรับผิดชอบในหนี้สินทั้งหมดโดยไม่จำกัดจำนวน", "ห้างหุ้นส่วนที่ประกอบด้วยผู้เป็นหุ้นส่วนทุกคนต้องรับผิดชอบในหนี้สินทั้งหมดโดยไม่จำกัดจำนวน", "ห้างหุ้นส่วนที่ประกอบด้วยผู้เป็นหุ้นส่วนทุกคนต้อง รับผิดชอบในหนี้สินบางส่วนโดยไม่จำกัดจำนวน"], "answer": 2}, {"id": 75, "question": "ข้อใดไม่ใช่ลักษณะของบริษัทจำกัด?", "options": ["ผู้ถือหุ้นรับผิดชอบจำกัดเพียงไม่เกินจำนวนเงิน มูลค่าหุ้นที่ตนถืออยู่", "ผู้ถือหุ้นมีสิทธิออกเสียงได้เท่ากับจำนวนหุ้น", "จัดตั้งขึ้นเพื่อรวบรวมทุนจากผู้ถือหุ้นหลายๆคน", "ไม่มีสภาพเป็นนิติบุคคลตามกฎหมาย"], "answer": 3}, {"id": 76, "question": "รัฐบาลกลางและองค์กรปกครองส่วนท้องถิ่น มีหน้าที่อะไรในกลไกภาครัฐ?", "options": ["ทำหน้าที่บริหารตัดสินใจกำกับดูแลและรับผิดชอบการดำเนินการผ่านกระบวนการประชาธิปไตย", "ดำเนินการตามที่รัฐบาลกลางและองค์กรปกครองส่วนท้องถิ่นตัดสินใจและมอบหมาย", "แสดงความคิดเห็น ตรวจสอบการดำเนินการ และคัดเลือกผู้ที่จะเข้ามาเป็นผู้บริหารชุมชนและสังคม", "N/A"], "answer": 0}, {"id": 77, "question": "ข้อใดไม่ถูกต้อง เมื่อพูดถึงวัตถุประสงค์ของการจัดตั้งรัฐวิสาหกิจ?", "options": ["เพื่อประโยชน์ต่อเศรษฐกิจและสังคมส่วนรวม", "เพื่อรักษาความมั่นคงและเสถียรภาพทางเศรษฐกิจของประเทศ", "เพื่อผลิตยุทธปัจจัยด้านการทหารและความมั่นคงของชาติ", "เพื่อผลิตสินค้าให้แข่งขันกันในตลาด"], "answer": 3}, {"id": 78, "question": "เมื่อพิจารณาจากกรณีตัวอย่าง \"ชุมชนหาของป่า\" กรณีผู้บริหารชุมชนเลือกใช้กลไกภาคประชาสังคม ข้อใดถือเป็นข้อดีของการเลือกใช้กลไกของภาคประชาสังคม?", "options": ["กระบวนการปฏิบัติอาจต้องใช้เวลานาน จนไม่สามารถแก้ปัญหาได้ทันการ", "หลีกเลี่ยงความขัดแย้งทีอาจเกิดระหว่างผู้บริหารภาคเอกชน กับประชาชน", "กระบวนการปฏิบัติใช้เวลาไม่นาน สามารถแก้ปัญหาได้ทันการ", "ส่งเสริมความเป็นธรรมและความร่วมมือร่วมใ กัน ในชุมชน และหลีกเลียงความขัดแย้งทีอาจเกิดระหว่างผู้บริหารภาครัฐ กับประชาชน"], "answer": 3}, {"id": 79, "question": "ท่านคิดว่าท่านจะแก้ปัญหารถติดในชุมชนเมืองของท่านได้อย่างไร?", "options": ["ทำถนนเพิ่มขึ้น", "กระจายอำนาจการปกครอง", "เพิ่มภาษีรถยนต์", "เพิ่มราคาน้ำมัน"], "answer": 1}, {"id": 80, "question": "ณ ระดับ P1 จะเกิดสถานการณ์ใดเกิดขึ้น?", "image": "images/graph_supply_demand.png", "options": ["ความต้องการซื่อมากกว่าความต้องการขาย", "ความต้องการขายมากกว่าความต้องการขาย", "อุปสงค์ส่วนเกิน", "ถูกทุกข้อ"], "answer": 1}, {"id": 81, "question": "ถ้าสมมุติให้ Model ความต้องการซื้อหรือปริมาณอุปสงค์ของสินค้าชนิดหนึ่งเป็นฟังก์ชันของราคาสินค้า รายได้ต่อหัว และจำนวนประชากร (Qd = f(P, Y และ Pop)) โดยกำหนดให้สิ่งอื่น ๆ คงที่ ถ้าจำนวนประชากรเพิ่มขึ้น จะทำให้ปริมาณอุปสงค์เป็นอย่างไร?", "options": ["เพิ่มขึ้น", "ลดลง", "คงที่", "ไม่มีผลใดๆ"], "answer": 0}, {"id": 82, "question": "ข้อใดคือเกณฑ์ด้านการจำหน่ายหุ้นของบริษัทมหาชนที่ถูกต้อง?", "options": ["สามารถขายหุ้นแก่ประชาชนทั่วไปผ่านตลาดหลักทรัพย์", "ให้จำหน่ายหุ้นแก่ประชาชนทั่วไป", "สามารถทำการซื้อขายผ่านนายหน้าที่เป็นนายธนาคาร", "ถูกทุกข้อ"], "answer": 0}, {"id": 83, "question": "คุณลักษณะเฉพาะของผู้ช่วยตัดสินใจในการจัดการเศรษฐกิจทั้ง 3 กลไก ข้อใดสรุปได้ถูกต้อง?", "options": ["ภาครัฐใช้ผู้บริหารและผู้เชียวชาญเฉพาะด้าน,ภาคเอกชน ใช้เอกชนแต่ละราย, ภาคประชาสังคมใช้ผู้นำและสมาชิก", "ภาครัฐใช้ผู้นำและสมาชิก, ภาคเอกชนใช้เอกชนแต่ละราย, ภาคประชาสังคมใช้ผู้นำและสมาชิก", "ภาครัฐใช้ผู้บริหารและผู้เชียวชาญเฉพาะด้าน,ภาคเอกชน ใช้ผู้บริหารและผู้เชียวชาญเฉพาะ ด้าน, ภาคประชาสังคม ใช้ผู้บริหารและผู้เชี่ยวชาญเฉพาะด้าน", "ภาครัฐใช้ผู้บริหารและผู้เชี่ยวชาญเฉพาะด้าน, ภาคเอกชนใช้เอกชนแต่ละราย, ภาคประชาสังคมใช้ผู้นำภาครัฐ"], "answer": 0}, {"id": 84, "question": "P แทนด้วยสัญลักษณ์อะไรในกราฟ?", "image": "images/graph_supply_demand.png", "options": ["ปริมาณสินค้า", "จำนวนสินค้า", "ราคาสินค้า", "ดุลยภาพสินค้า"], "answer": 2}, {"id": 85, "question": "คุณลักษณะเฉพาะของกลไกหลักในการจัดการเศรษฐกิจทั้ง 3 กลไก ข้อใดสรุปได้ถูกต้อง?", "options": ["ภาครัฐใช้การเลือกตั้ง, ภาคเอกชน ใช้กลไกตลาด,ภาคประชาสังคม ใช้การร่วมมือร่วมใจโดยสมัครใจ", "ภาครัฐใช้ระบบราชการ, ภาคเอกชนใช้กลไกตลาด, ภาคประชาสังคมใช้การร่วมมือร่วมใจโดยสมัครใจ", "ภาครัฐใช้ระบบราชการ, ภาคเอกชน ใช้ต้นทุนตำสุด, ภาคประชาสังคม ใช้ระบบราชการ", "ภาครัฐใช้กลไกตลาด, ภาคเอกชน ใช้กลไกตลาด,ภาคประชาสังคมใช้การร่วมมือร่วมใจโดยสมัครใจ"], "answer": 1}, {"id": 86, "question": "ข้อใดไม่ถูกต้องเกี่ยวกับธุรกิจเจ้าของคนเดียว?", "options": ["เป็นทั้งผู้ผลิตและผู้ควบคุมกิจการ", "หากกิจการได้กำไรหรือขาดทุนเจ้าของจะรับผลกำไร/ขาดทุนไว้เพียงผู้เดียว", "การขยายกิจการง่าย", "มีจำนวนมากในประเทศกำลังพัฒนา"], "answer": 2}, {"id": 87, "question": "ข้อใดไม่ใช่หลักสหกรณ์สากล?", "options": ["การเปิดรับสมัครสมาชิกทั่วไปและด้วยความสมัครใจ", "การควบคุม โดยสมาชิกตามหลักการเหมือนบริษัทจำกัด", "การมีส่วนร่วมทางเศรษฐกิจโดยสมาชิก", "การปกครองตนเองและความเป็นอิสระ"], "answer": 1}, {"id": 88, "question": "ข้อใดถูกต้องเกี่ยวกับการดำเนินนโยบายเศรษฐกิจของประเทศ?", "options": ["นโยบายการเงินดำเนินการโดยธนาคารพาณิชย์", "นโยบายการเงินดำเนินการโดยรัฐบาล", "นโยบายการเงินดำเนินการโดยธนาคารแห่งประเทศไทย", "ไม่มีข้อใดถูก"], "answer": 2}, {"id": 89, "question": "ความร่วมมือกันทางเศรษฐกิจในระดับประเทศ ระดับใดที่ใหญ่ที่สุด?", "options": ["เขตการค้าเสรี", "สหภาพศุลกากร", "ตลาดร่วม", "สหภาพเศรษฐกิจ"], "answer": 3}, {"id": 90, "question": "ผู้ที่เสนอแนวคิดเศรษฐกิจการแข่งขันคือใคร?", "options": ["อดัม สมิธ", "จอห์น เมย์นาร์ด เคนส์", "มิลตัน ฟรีดแมน", "เจมส์ โทบิน"], "answer": 0}, {"id": 91, "question": "คุณลักษณะเฉพาะของแนวทางการกำหนดพฤติกรรมในการจัดการเศรษฐกิจทั้ง 3 กลไก ข้อใดสรุปได้ถูกต้อง?", "options": ["ภาครัฐใช้สัญญาณราคาและปรับเปลี่ยนปริมาณ,ภาคเอกชน ใช้สัญญาณราคาและปรับเปลี่ยนปริมาณ, ภาคประชาสังคมใช้ข้อตกลง", "ภาครัฐใช้กฎระเบียบ, ภาคเอกชน ใช้กฎระเบียบ,ภาคประชาสังคมใช้ข้อตกลง", "ภาครัฐใช้กฎระเบียบ, ภาคเอกชน ใช้สัญญาณราคาและปรับเปลี่ยนปริมาณ, ภาคประชาสังคมใช้กฎระเบียบ", "ภาครัฐใช้กฎระเบียบ, ภาคเอกชน ใช้สัญญาณราคาและปรับเปลี่ยนปริมาณ, ภาคประชาสังคมใช้ข้อตกลง"], "answer": 3}, {"id": 92, "question": "ข้อใดถูกต้องเกี่ยวกับการดำเนินนโยบายเศรษฐกิจของประเทศ?", "options": ["นโยบายการคลังดำเนินการโดยธนาคารพาณิชย์", "นโยบายการคลังดำเนินการโดยกระทรวงการคลัง", "นโยบายการคลังดำเนินการโดยธนาคารแห่งประเทศไทย", "ไม่มีข้อใดถูก"], "answer": 1}, {"id": 93, "question": "ข้อใดคือเกณฑ์ด้านการจำหน่ายหุ้นของบริษัทจำกัดที่ถูกต้อง?", "options": ["ให้จำหน่ายหุ้นแก่ประชาชนทั่วไป", "มีให้จำหน่ายหุ้นแก่ประชาชนทั่วไป", "ขายในตลาดหุ้นได้", "ถูกทุกข้อ"], "answer": 1}, {"id": 94, "question": "เมื่อทำงานหนักเพิ่มขึ้นทำให้พนักงานมีรายได้มากขึ้น แต่ก็หมายความว่าเขามีเวลาสำหรับตนเองลดลง ในที่นี้ \"เวลา\" เป็นสาระสำคัญทางเศรษฐศาสตร์ในข้อใด?", "options": ["การเลือก", "ความขาดแคลน", "การแลกเปลี่ยน", "มีดทุกข้อ"], "answer": 1}, {"id": 95, "question": "องค์กรใดที่มีบทบาทสำคัญที่สุดในกลไกภาคเอกชน?", "options": ["สมาชิกแต่ละรายในชุมชนและสังคม", "บริษัทเอกชน", "กลุ่มบริษัท", "รัฐบาล"], "answer": 0}, {"id": 96, "question": "แนวทางหรือกลไกหลักของภาคประชาสังคมคืออะไร?", "options": ["การร่วมมือร่วมใจกันของสมาชิกในชุมชนหรือสังคมโดยความสมัครใจในลักษณะของกลุ่ม ชมรวสหกรณ์ องค์กร คณะกรรมการ สมัชชาหรือเครือข่ายที่เป็นทางการ", "การร่วมมือร่วมใจกันของสมาชิกในชุมชนหรือสังคมโดยความสมัครใจในลักษณะของกลุ่มชมรม สหกรณ์ องค์กร คณะกรรมการ สมัชชาหรือเครือข่ายทั้งที่เป็นทางการและไม่เป็นทางการ", "การร่วมมือร่วมใจกันของสมาชิกในชุมชนหรือสังคมโดยความสมัครใจ", "ถูกทุกข้อ"], "answer": 1}, {"id": 97, "question": "จากกราฟ เส้น A1 แทนด้วยอะไร?", "image": "images/graph_supply_demand.png", "options": ["ความต้องการซื้อสินค้าและบริการ", "ความต้องการขายสินค้าและบริการ", "ดุลยภาพของสินค้าและบริการ", "ไม่มีข้อใดถูก"], "answer": 1}, {"id": 98, "question": "ข้อใดคือความหมายของห้างหุ้นส่วนจำกัดที่ถูกต้อง?", "options": ["ห้างหุ้นส่วนประเภทที่มิหุ้นส่วน 2 จำพวก คือ พวกที่มีความรับผิดชอบจำกัดเพียงในจำนวนเงินที่ลงทุนและพวกที่รับผิดชอบในหนี้สินโดยไม่จำกัดจำนวน", "ห้างหุ้นส่วนประเภทที่มีหุ้นส่วน 2 จำพวก คือ พวกที่มีความรับผิดชอบไม่จำกัดเพียงในจำนวนเงินที่ลงทุนและพวกที่รับผิดชอบในหนี้สินโดยไม่จำกัดจำนวน", "ห้างหุ้นส่วนประเภทที่มีหุ้นส่วน 2 จำพวก คือ พวกที่มีความรับผิดชอบจำกัดเพียงในจำนวนเงินที่ลงทุนและพวกที่รับผิดชอบในหนี้สินโดยจำกัดจำนวน", "ห้างหุ้นส่วนประเภทที่มีหุ่นส่วน 2 จำพวก คือ พวกที่ไม่มีความรับผิดชอบจำกัดเพียงในจำนวนเงินทีลงทุนและพวกที่รับผิดชอบในหนี้สินโดยไม่จำกัดจำนวน"], "answer": 0}, {"id": 99, "question": "ตามคำตอบของกรณีตัวอย่างการปฏิรูประบบไฟฟ้าว่าควรจะใช้กลไกภาครัฐ เอกชน หรือประชาสังคมเนื่องจากเหตุผลตามข้อใด?", "options": ["เพราะภาคประชาสังคมมีส่วนร่วมในการพัฒนาเทคโนโลยีที่ลดมลภาวะเพื่อให้เกิดความมั่นใจว่าการผลิตไฟฟ้า จะเป็นประโยชน์ให้แก่ชุมชนและ สังคมอย่างเท่าเทียมกั", "เพราะภาคเอกชนเป็นการเข้ามามีบทบาทในการบริหารมากขึ้น อาจให้บริการแข่งขันกับภาครัฐได้", "เพราะการใช้กลไกตลาดชื่อขายไฟฟ้าเป็นกลไกให้ผู้ผลิตไฟฟ้าเร่งเพิ่มประสิทธิภาพการผลิตของตน", "ถูกทุกข้อ"], "answer": 3}, {"id": 100, "question": "การวิเคราะห์อุปสรรคสำหรับการพัฒนาความร่วมมือใช้วิธีการใด?", "options": ["ทฤษฎีเกม", "การวิเคราะห์ความอ่อนไหว", "การวิเคราะห์จุดอ่อนจุดแข็ง", "ถูกทุกข้อ"], "answer": 3}, {"id": 101, "question": "ข้อใดไม่ใช่หัวข้อที่เกี่ยวข้องกับ \"เศรษฐศาสตร์จุลภาค\"?", "options": ["การเลือก", "การผลิต", "รายได้ประชาชาติ", "ต้นทุน"], "answer": 2}, {"id": 102, "question": "ข้อใดไม่ถูกต้องในประเด็น \"การทำงานของกลไกราคาตามความเห็นของนักเศรษฐศาสตร์ในยุคแรก\" มีลักษณะอย่างไร?", "options": ["สินค้าและบริการมีปริมาณตามความต้องการของประชาชน", "สินค้าและบริการมีปริมาณไม่มากหรือไม่น้อยเกินไป", "ด้านแรงงาน ลูกจ้างสามารถ ขายแรงงานให้ นายจ้างได้ตลอดเวลา", "การว่างงานเป็นเรื่องที่สามารถเกิดได้"], "answer": 3}, {"id": 103, "question": "หน่วยงานราชการและรัฐวิสาหกิจมีหน้าที่อะไรในกลไกของภาครัฐ?", "options": ["ทำหน้าที่บริหาร ตัดสินใจ กำกับดูแลและรับผิดชอบการดำเนินการผ่านกระบวนการประชาธิปไตย", "ดำเนินการตามที่รัฐบาลกลางและองค์กรปกครองส่วนท้องถินตัดสินใจและมอบหมาย", "แสดงความคิดเห็น ตรวจสอบการดำเนินการ และ คัดเลือกผู้ที่จะเข้ามาเป็นผู้บริหารชุมชนและสังคม", "ควบคุมเสรีภาพและความเห็นของประชาชน"], "answer": 1}, {"id": 104, "question": "ข้อใดคือปัจจัยการผลิตทางด้าน \"ทุน\"?", "options": ["แรงงาน อุปกรณ์ โรงงาน โกดังเก็บของ อุปกรณ์ในการขนส่ง", "แรงงาน เครื่องจักร อุปกรณ์โรงงาน โกดังเก็บของ", "อุปกรณ์ โรงงาน โกดังเก็บของ ผู้ประกอบการ", "เครื่องมือ เครื่องจักร อุปกรณ์ โรงงาน โกดังเก็บของ"], "answer": 3}, {"id": 105, "question": "ข้อใดคือเกณฑ์ด้านสิทธิของผู้ถือหุ้นของบริษัทจำกัดที่ถูกต้อง?", "options": ["จำกัดสิทธิบางประการ", "ไม่จำกัดสิทธิ", "ระบุชัดเจนตามระเบียบของตลาดหลักทรัพย์", "ไม่มีข้อใดถูก"], "answer": 0}, {"id": 106, "question": "จากคำถามในบทเรียนว่า \"ควรตั้งโรงงานที่ใดจึงจะประหยัดต้นทุนมากที่สุด\" ซึ่งในบทสรุปที่ได้ นิสิตส่วนใหญ่ตอบว่าภาคตะวันออกหรือในจังหวัดชลบุรี ท่านคิดว่าผลคำตอบดังกล่าวจะทำให้เกิดผลอย่างไร ถ้าไปตั้งโรงงานในจังหวัดชลบุรีเป็นจำนวนมากอย่างเช่นในปัจจุบัน?", "options": ["ได้รับต้นทุนต่ำสุดจริง", "ต้องจ่ายค่าแรงราคาสูงขึ้น", "ค่าเช่าที่ดินราคาถูก", "ได้ค่าครองชีพต่ำ"], "answer": 1}, {"id": 107, "question": "ข้อใดเป็นวิธีการวัดระดับการพัฒนาประเทศ?", "options": ["วัดจากผลิตภัณฑ์มวลรวมในประเทศ (Gross Domestic Product)", "วัดจากรายจ่ายมวลรวมประชาชาติ (Gross National Expenditure)", "วัดจากรายได้ประชาชาติ (National Income)", "ถูกทุกข้อ"], "answer": 3}, {"id": 108, "question": "ในยามเศรษฐกิจดี (ถ้าเกิดภาวะอุปสงค์ของสินค้าและบริการสูงเกินศักยภาพการผลิต) เราควรใช้นโยบายการคลังแบบใด?", "options": ["ลดการใช้จ่ายรัฐบาลและเพิ่มภาษี", "เพิ่มการใช้จ่ายรัฐบาลและลดภาษี", "เพิ่มการใช้จ่ายรัฐบาลและเพิ่มภาษี", "ถูกทุกข้อ"], "answer": 0}, {"id": 109, "question": "ธุรกิจ ไดของผู้หญิงชาวอามิช ที่ประสบความสำเร็จในระดับโลก?", "options": ["KFC", "McDonald's", "Auntie Anne's", "Burger King"], "answer": 2}, {"id": 110, "question": "ข้อใดไม่ใช่ \"ระบบเศรษฐกิจที่สำคัญ\" ที่ท่านได้ศึกษา?", "options": ["ระบบเศรษฐกิจแบบตลาด", "ระบบเศรษฐกิจแบบยั่งยืน", "ระบบเศรษฐกิจแบบบังคับ", "ระบบเศรษฐกิจแบบผสม"], "answer": 1}, {"id": 111, "question": "ในการสร้างถนนหลวงควรใช้กลไกใดเป็นหลักในการดำเนินการเพื่อลดปัญหาความล่าช้าในการตัดสินใจ?", "options": ["กลไกภาครัฐ", "กลไกภาคเอกชน", "กลไกภาคประชาสังคม", "ใช้ทุกกลไก"], "answer": 1}, {"id": 112, "question": "ผลตอบแทนของปัจจัยการผลิตทางเศรษฐศาสตร์ด้านปัจจัยที่ดินคืออะไร?", "options": ["ค่าเช่า", "อัตราค่าจ้าง", "อัตราดอกเบี้ย", "กำไร"], "answer": 0}, {"id": 113, "question": "กรณีตัวอย่างการปฏิรูประบบไฟฟ้าควรใช้กลไกใด?", "options": ["กลไกภาครัฐและกลไกภาคประชาสังคม", "กลไกภาครัฐและกลไกภาคเอกชน", "กลไกประชาสังคมและกลไกภาคเอกชน", "กลไกราคาเป็นหลัก"], "answer": 2}, {"id": 114, "question": "ผลตอบแทนของปัจจัยการผลิตทางเศรษฐศาสตร์ด้านปัจจัยแรงงานคืออะไร?", "options": ["อัตราค่าเช่า", "อัตราค่าจ้าง", "อัตราดอกเบี้ย", "กำไร"], "answer": 1}, {"id": 115, "question": "ข้อใดถูกต้องเกี่ยวกับลักษณะของเส้นอุปทาน?", "options": ["เมื่อราคาสูงขึ้น ผู้ผลิตยินดีเสนอขายสินค้าลดลง", "ความสัมพันธ์ระหว่างปริมาณความต้องการเสนอขายสินค้าและระดับราคาเป็นไปในทิศทางเดียวกัน", "เส้นอุปทานขนานแกนนอน", "ถูกทุกข้อ"], "answer": 1}, {"id": 116, "question": "การจัดการเศรษฐกิจระดับชุมชนและสังคมเป็นการจัดการเศรษฐกิจในระดับใด?", "options": ["ระดับจุลภาค", "ระดับมหภาค", "ทั้งระดับจุลภาคและระดับมหภาค", "ไม่มีข้อใดถูก"], "answer": 1}, {"id": 117, "question": "ประเภทธุรกิจใดที่ถือเอาการรวมคนสำคัญกว่าการรวมทุน?", "options": ["ธุรกิจเจ้าของคนเดียว", "บริษัทจำกัด", "สหกรณ์", "รัฐวิสาหกิจ"], "answer": 2}, {"id": 118, "question": "เมื่อพิจารณาจากกรณีตัวอย่าง \"ชุมชนหาของป่า\" กรณีผู้บริหารชุมชนเลือกใช้กลไกภาครัฐ ข้อใดถือเป็นข้อดีของการเลือกใช้กลไกของภาครัฐ?", "options": ["1. กลไกมีความเด็ดขาด และบังคับได้อย่างรวดเร็ว", "2. ต้นทุนค่าใช้จ่ายในการจ้างบุคลากรที่สูง", "3. หากจ้างไม่เพียงพออาจทำให้กลไกขาดประสิทธิผล", "4. การลงโทษสมาชิกอาจทำให้เกิดความขัดแย้ง กับภาครัฐ"], "answer": 0}, {"id": 119, "question": "ณ ระดับ P2 จะเกิดสถานการณ์ใดเกิดขึ้น?", "image": "images/graph_supply_demand.png", "options": ["ความต้องการซื้อมากกว่าความต้องการขาย", "ความต้องการขายมากกว่าความต้องการซื้อ", "อุปทานส่วนเกิน", "สินค้าล้นตลาด"], "answer": 0}, {"id": 120, "question": "ข้อใดอธิบายผลของความขัดแย้งระหว่างส่วนย่อยกับส่วนรวมระดับประเทศได้ถูกต้อง?", "options": ["การเพิ่มราคาสินค้าของผู้ผลิตทำให้ประชาชนไม่เดือดร้อน", "การออมของครัวเรือนมากโดยไม่จำเป็นต้องมีการลงทุน", "การเก็บของป่าเป็นอาชีพ ถ้ามีจำนวนผู้เก็บของป่าเพิ่มมากขึ้นเรื่อยๆ ถือว่าเป็นการดูแลรักษาป่า", "ไม่มีข้อใดถูก"], "answer": 3}, {"id": 121, "question": "ตามสูตรการคำนวณผลิตภัณฑ์มวลรวมในประเทศ ข้อใดต่อไปนี้ทำให้ GDP เพิ่มขึ้น?", "options": ["ลดการบริโภค, การลงทุนเพิ่ม", "ลดการลงทุน, การนำเข้าเพิ่ม", "เพิ่มการใช้จ่ายรัฐบาล,เพิ่มการลงทุน", "ลดการใช้จ่ายรัฐบาล, การนำเข้าเพิ่ม"], "answer": 2}, {"id": 122, "question": "ข้อใดไม่ถูกต้องเกี่ยวกับสหกรณ์?", "options": ["องค์กรที่สมาชิกร่วมมือกันดำเนินกิจกรรมเพื่อช่วยเหลือแก้ปัญหาซึ่งกันและกั", "สหกรณ์มีระเบียบบริหารของตนเองและทำความตกลงตามความต้องการของสมาชิก", "สมาชิกเลือกตัวแทนมาบริหารสหกรณ์ เพื่อประโยชน์ของสมาชิกเอง", "สมาชิกเลือกตัวแทนมาบริหารสหกรณ์ สมาชิกมีสิทธิออกเสียงในที่ประชุมได้ตามจำนวนที่ถือ.."], "answer": 3}, {"id": 123, "question": "ความขัดแย้งระหว่างส่วนย่อยกับส่วนรวมระดับประเทศคือข้อใด?", "options": ["การออมของครัวเรือน", "การเพิ่มราคาสินค้าของผู้ผลิต", "การสร้างบ้านให้คนจน", "การออมของครัวเรือนและการเพิ่มราคาสินค้าของผู้ผลิต"], "answer": 3}, {"id": 124, "question": "ข้อใดถูกต้องที่สุดเมื่อพูดถึงหน่วยงานที่สำคัญในกลไกของภาครัฐ?", "options": ["ศาลากลางประจำจังหวัด", "รัฐบาลกลางและองค์กรปกครองส่วนท้องถิ่น", "องค์การบริหารส่วนตำบล", "เทศบาล"], "answer": 1}, {"id": 125, "question": "กรณีตัวอย่างการจัดหาปุ๋ยราคาถูกควรใช้กลไกใด?", "options": ["1. กลไกภาครัฐและกลไกภาคประชาสังคม", "2. กลไกภาครัฐและกลไกภาคเอกชน", "3. กลไกประชาสังคมและกลไกภาคเอกชน", "4. กลไกราคาเป็นหลัก"], "answer": 2}];
+      // Categories are also kept here for the embedded fallback questions. This makes
+      // category labels work when opening the HTML directly (file://), where browsers
+      // usually block fetch('Exam2.json').
+      const FALLBACK_CATEGORIES = [
+        ['หมวดที่ 7: ความเป็นธรรมทางเศรษฐกิจ ทรัพย์สินร่วม และความขัดแย้ง', [6, 41, 46, 49, 54, 57, 59, 70, 72, 100, 120, 123]],
+        ['หมวดที่ 1: อุปสงค์ อุปทาน และดุลยภาพตลาด', [7, 21, 45, 50, 58, 80, 81, 84, 97, 102, 115, 119]],
+        ['หมวดที่ 8: ระบบเศรษฐกิจและการรวมกลุ่มทางเศรษฐกิจระหว่างประเทศ', [8, 24, 25, 26, 32, 34, 44, 51, 56, 89, 90, 94, 110]],
+        ['หมวดที่ 2: กลไกการจัดการเศรษฐกิจ 3 ภาคส่วน (รัฐ, เอกชน, ประชาสังคม)', [9, 13, 17, 20, 23, 30, 36, 39, 40, 47, 48, 55, 60, 69, 71, 76, 78, 79, 83, 85, 91, 95, 96, 99, 103, 111, 113, 118, 124, 125]],
+        ['หมวดที่ 6: ปัจจัยการผลิต และต้นทุนการผลิต', [10, 11, 43, 61, 104, 106, 112, 114]],
+        ['หมวดที่ 4: เศรษฐศาสตร์มหภาค และนโยบายการเงิน-การคลัง', [12, 14, 16, 18, 35, 63, 73, 88, 92, 101, 107, 108, 116, 121]],
+        ['หมวดที่ 3: รูปแบบองค์การธุรกิจ และรัฐวิสาหกิจ', [15, 19, 29, 38, 42, 52, 62, 65, 68, 74, 75, 77, 82, 86, 87, 93, 98, 105, 117, 122]],
+        ['หมวดที่ 5: ความเป็นมนุษย์ ปรัชญา และพฤติกรรมศาสตร์', [22, 27, 28, 31, 33, 37, 53, 64, 66, 67, 109]]
+      ].reduce((categories, [category, ids]) => {
+        ids.forEach((id) => { categories[id] = category; });
+        return categories;
+      }, {});
+
+      // The original embedded offline set predates Exam2.json in four places.
+      // Apply these canonical JSON values only to that legacy fallback (which has
+      // no category field); a selected Exam2.json file is always used as-is.
+      const OFFLINE_QUESTION_CORRECTIONS = {
+        38: { answer: 1 },
+        40: { answer: 0 },
+        46: { answer: 2 },
+        56: {
+          answer: 1,
+          options: ['หุ่นจำลอง', 'แบบจำลอง', 'ห้องจำลอง', 'ระบบจำลอง']
+        }
+      };
+
+      const state = {
+        sourceQuestions: [],
+        questions: [],
+        current: 0,
+        selected: {},
+        finished: false,
+        mode: null,
+        currentStreak: 0,
+        bestStreak: 0
+      };
+
+      const gridEl = document.getElementById('question-grid');
+      const countBadge = document.getElementById('count-badge');
+      const questionMeta = document.getElementById('question-meta');
+      const questionCategory = document.getElementById('question-category');
+      const questionText = document.getElementById('question-text');
+      const questionVisual = document.getElementById('question-visual');
+      const optionList = document.getElementById('option-list');
+      const resultPanel = document.getElementById('result-panel');
+      const resultScore = document.getElementById('result-score');
+      const resultDetail = document.getElementById('result-detail');
+      const resultStreak = document.getElementById('result-streak');
+      const categorySummary = document.getElementById('category-summary');
+      const progressStatus = document.getElementById('progress-status');
+      const progressPercent = document.getElementById('progress-percent');
+      const progressFill = document.getElementById('progress-fill');
+      const streakBadge = document.getElementById('streak-badge');
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      const answerLetters = ['A', 'B', 'C', 'D'];
+
+      function normalizeQuestion(item) {
+        if (!item || typeof item !== 'object') return null;
+        if (!item.question || !Array.isArray(item.options)) return null;
+        const itemId = Number(item.id) || 0;
+        const correction = !item.category ? OFFLINE_QUESTION_CORRECTIONS[itemId] : null;
+        const sourceOptions = correction?.options || item.options;
+        const sourceAnswer = correction ? correction.answer : item.answer;
+        return {
+          id: itemId,
+          category: typeof item.category === 'string' && item.category.trim()
+            ? String(item.category).trim()
+            : (FALLBACK_CATEGORIES[itemId] || ''),
+          question: String(item.question).trim(),
+          image: typeof item.image === 'string' && item.image.trim() ? String(item.image).trim() : '',
+          options: sourceOptions.filter((opt) => typeof opt === 'string' && opt.trim()).map((opt) => String(opt).trim()),
+          answer: Number.isInteger(sourceAnswer) ? sourceAnswer : -1
+        };
+      }
+
+      function getCurrentQuestion() {
+        return state.questions[state.current] || null;
+      }
+
+      function getStatusForQuestion(qIndex) {
+        const selectedIndex = state.selected[qIndex];
+        const q = state.questions[qIndex];
+        if (selectedIndex === undefined || !q) return 'unanswered';
+        return isCorrectAnswer(q, selectedIndex) ? 'correct' : 'wrong';
+      }
+
+      // In Random mode, optionOrder keeps each displayed choice connected to the
+      // original option index in Exam2.json. This is the single source of truth
+      // for correct-answer checks after choices have been shuffled.
+      function isCorrectAnswer(question, selectedIndex) {
+        if (Array.isArray(question.optionOrder)) {
+          return question.optionOrder[selectedIndex] === question.correctOptionId;
+        }
+        return selectedIndex === question.answer;
+      }
+
+      function updateProgress() {
+        const total = state.questions.length;
+        const answered = Object.keys(state.selected).length;
+        const percent = total ? Math.round((answered / total) * 100) : 0;
+        progressStatus.textContent = `ตอบแล้ว ${answered}/${total}`;
+        progressPercent.textContent = `${percent}%`;
+        progressFill.style.width = `${percent}%`;
+        streakBadge.textContent = `🔥 Streak ${state.currentStreak}`;
+      }
+
+      function renderCategorySummary() {
+        const stats = new Map();
+        state.questions.forEach((question, index) => {
+          const category = question.category || 'ไม่ระบุหมวด';
+          const stat = stats.get(category) || { category, correct: 0, total: 0 };
+          stat.total += 1;
+          if (isCorrectAnswer(question, state.selected[index])) stat.correct += 1;
+          stats.set(category, stat);
+        });
+
+        const orderedStats = [...stats.values()]
+          .map((stat) => ({ ...stat, percent: stat.total ? Math.round((stat.correct / stat.total) * 100) : 0 }))
+          .sort((a, b) => a.percent - b.percent || a.category.localeCompare(b.category, 'th'));
+
+        categorySummary.innerHTML = '';
+        orderedStats.forEach((stat) => {
+          const level = stat.percent >= 80
+            ? { text: 'ทำได้ดี', className: '' }
+            : stat.percent >= 60
+              ? { text: 'ทวนอีกนิด', className: 'review' }
+              : { text: 'ควรทวน', className: 'priority' };
+          const item = document.createElement('div');
+          item.className = 'category-item';
+          const name = document.createElement('div');
+          name.className = 'category-name';
+          name.textContent = stat.category;
+          name.title = stat.category;
+          const detail = document.createElement('div');
+          detail.className = 'category-stat';
+          const score = document.createElement('span');
+          score.textContent = `${stat.correct}/${stat.total} (${stat.percent}%)`;
+          const badge = document.createElement('span');
+          badge.className = `review-level ${level.className}`.trim();
+          badge.textContent = level.text;
+          detail.append(score, badge);
+          item.append(name, detail);
+          categorySummary.appendChild(item);
+        });
+      }
+
+      function renderNavigator() {
+        if (!state.questions.length) return;
+
+        gridEl.innerHTML = '';
+
+        state.questions.forEach((question, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'qn';
+          btn.textContent = idx + 1;
+          btn.setAttribute('aria-label', `Question ${idx + 1}`);
+
+          const status = getStatusForQuestion(idx);
+          if (status === 'correct') btn.classList.add('correct');
+          if (status === 'wrong') btn.classList.add('wrong');
+          if (idx === state.current) btn.classList.add('active');
+
+          btn.addEventListener('click', () => {
+            state.current = idx;
+            render();
+          });
+
+          gridEl.appendChild(btn);
+        });
+      }
+
+      function renderQuestion() {
+        const q = getCurrentQuestion();
+        if (!q) return;
+
+        const visible = !state.finished;
+        const questionId = state.mode === 'random' ? ` · ID: ${q.id}` : '';
+        questionMeta.textContent = visible ? `Question ${state.current + 1} / ${state.questions.length}${questionId}` : 'ผลคะแนน';
+        questionText.textContent = visible ? q.question : 'คุณทำข้อสอบเสร็จสิ้นแล้ว';
+        countBadge.textContent = visible ? `${state.current + 1} / ${state.questions.length}` : `${state.questions.length} / ${state.questions.length}`;
+        questionCategory.textContent = q.category;
+        questionCategory.style.display = visible && q.category ? 'inline-flex' : 'none';
+
+        if (visible) {
+          if (q.image) {
+            questionVisual.innerHTML = `<img src="${q.image}" alt="Question illustration" />`;
+            questionVisual.style.display = 'block';
+          } else {
+            questionVisual.innerHTML = '';
+            questionVisual.style.display = 'none';
+          }
+
+          optionList.innerHTML = '';
+          q.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'option';
+
+            const isSelected = state.selected[state.current] === index;
+            const isCorrect = isCorrectAnswer(q, index);
+            const isAnswered = state.selected[state.current] !== undefined;
+            const revealAnswer = isAnswered;
+
+            if (isSelected) button.classList.add('selected');
+            if (revealAnswer && isCorrect) button.classList.add('correct');
+            if (revealAnswer && isSelected && !isCorrect) button.classList.add('wrong');
+
+            button.disabled = isAnswered;
+            button.style.cursor = isAnswered ? 'default' : 'pointer';
+            button.style.opacity = isAnswered && !isSelected ? '0.7' : '1';
+
+            button.innerHTML = `
+              <span class="option-letter">${answerLetters[index] || index + 1}</span>
+              <span class="option-text">${option}</span>
+            `;
+
+            button.addEventListener('click', () => {
+              if (state.selected[state.current] !== undefined) return;
+              state.selected[state.current] = index;
+              if (isCorrectAnswer(q, index)) {
+                state.currentStreak += 1;
+                state.bestStreak = Math.max(state.bestStreak, state.currentStreak);
+              } else {
+                state.currentStreak = 0;
+              }
+              render();
+            });
+
+            optionList.appendChild(button);
+          });
+
+          prevBtn.disabled = state.current === 0;
+          prevBtn.style.opacity = state.current === 0 ? '0.45' : '1';
+          prevBtn.style.cursor = state.current === 0 ? 'not-allowed' : 'pointer';
+          nextBtn.textContent = state.current === state.questions.length - 1 ? 'Finish →' : 'Next →';
+          resultPanel.classList.remove('show');
+        } else {
+          questionVisual.innerHTML = '';
+          questionVisual.style.display = 'none';
+          optionList.innerHTML = '';
+          resultPanel.classList.add('show');
+
+          const total = state.questions.length;
+          const correct = Object.entries(state.selected).reduce((sum, [idx, answerIndex]) => {
+            const qItem = state.questions[Number(idx)];
+            return qItem && isCorrectAnswer(qItem, Number(answerIndex)) ? sum + 1 : sum;
+          }, 0);
+
+          resultScore.textContent = `${correct} / ${total}`;
+          resultDetail.textContent = correct === total
+            ? 'ยินดีมาก! คุณตอบถูกทุกข้อ'
+            : `คุณตอบถูก ${correct} ข้อ จากทั้งหมด ${total} ข้อ`;
+          resultStreak.textContent = `🔥 Streak สูงสุด ${state.bestStreak} ข้อ`;
+          renderCategorySummary();
+
+          prevBtn.disabled = true;
+          prevBtn.style.opacity = '0.45';
+          prevBtn.style.cursor = 'not-allowed';
+          nextBtn.textContent = 'ดูข้อใหม่';
+        }
+      }
+
+      function render() {
+        updateProgress();
+        renderNavigator();
+        renderQuestion();
+      }
+
+      function loadQuiz() {
+        if (!state.mode) return;
+        const valid = state.sourceQuestions.slice();
+        const orderedQuestions = state.mode === 'random'
+          ? shuffleQuestions(valid)
+          : valid.sort((a, b) => a.id - b.id);
+        state.questions = orderedQuestions.map((question) => state.mode === 'random'
+          ? shuffleQuestionOptions(question)
+          : { ...question, options: question.options.slice() });
+
+        if (!state.questions.length) {
+          questionText.textContent = 'ไม่มีข้อมูลข้อสอบ';
+          questionVisual.style.display = 'none';
+          optionList.innerHTML = '';
+          return;
+        }
+
+        state.current = 0;
+        state.selected = {};
+        state.finished = false;
+        state.currentStreak = 0;
+        state.bestStreak = 0;
+        render();
+      }
+
+      function shuffleQuestions(questions) {
+        const shuffled = questions.slice();
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+        }
+        return shuffled;
+      }
+
+      function shuffleQuestionOptions(question) {
+        const choices = question.options.map((text, index) => ({
+          text,
+          originalIndex: index,
+          isCorrect: index === question.answer
+        }));
+
+        for (let index = choices.length - 1; index > 0; index -= 1) {
+          const randomIndex = Math.floor(Math.random() * (index + 1));
+          [choices[index], choices[randomIndex]] = [choices[randomIndex], choices[index]];
+        }
+
+        return {
+          ...question,
+          options: choices.map((choice) => choice.text),
+          // Keep answer for backwards compatibility, but check answers using
+          // optionOrder/correctOptionId so the original JSON answer is preserved.
+          answer: choices.findIndex((choice) => choice.isCorrect),
+          optionOrder: choices.map((choice) => choice.originalIndex),
+          correctOptionId: question.answer
+        };
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (state.finished) return;
+        if (state.current > 0) {
+          state.current -= 1;
+          render();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (state.finished) {
+          state.finished = false;
+          state.current = 0;
+          state.selected = {};
+          state.currentStreak = 0;
+          state.bestStreak = 0;
+          render();
+          return;
+        }
+
+        if (state.current < state.questions.length - 1) {
+          state.current += 1;
+          render();
+        } else {
+          state.finished = true;
+          render();
+        }
+      });
+
+      document.getElementById('review-btn').addEventListener('click', () => {
+        state.finished = false;
+        render();
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        loadQuiz();
+      });
+
+      // Hidden file input fallback (for browsers that don't support File System Access API)
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = '.json,application/json';
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+
+      async function loadQuestionsFromData(data) {
+        try {
+          if (!Array.isArray(data)) return false;
+          const normalized = data.map(normalizeQuestion).filter(Boolean);
+          if (!normalized.length) return false;
+          if (Array.isArray(QUESTIONS)) {
+            QUESTIONS.length = 0;
+            QUESTIONS.push(...normalized);
+            state.sourceQuestions = normalized;
+            if (state.mode) loadQuiz();
+            return true;
+          }
+          return false;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      const modeDialog = document.getElementById('mode-dialog');
+      function chooseMode(mode) {
+        state.mode = mode;
+        modeDialog.hidden = true;
+        loadQuiz();
+      }
+
+      document.getElementById('basic-mode-btn').addEventListener('click', () => chooseMode('basic'));
+      document.getElementById('random-mode-btn').addEventListener('click', () => chooseMode('random'));
+
+      // Use embedded questions when the page is opened directly; a served Exam2.json
+      // will replace this source as soon as it has loaded.
+      state.sourceQuestions = Array.isArray(QUESTIONS)
+        ? QUESTIONS.map(normalizeQuestion).filter(Boolean)
+        : [];
+
+      // Try to load embedded file via fetch (if being served), otherwise wait for user to load offline file
+      (async function tryFetchEmbedded() {
+        try {
+          const res = await fetch('Exam2.json');
+          if (res.ok) {
+            const data = await res.json();
+            await loadQuestionsFromData(data);
+            try { showToast('โหลดไฟล์ Exam2.json สำเร็จ', 'success'); } catch(e){}
+            try { setUsingFileBadge('Exam2.json (server)'); } catch(e){}
+            return;
+          }
+        } catch (e) {
+          // ignore
+        }
+        // If fetch failed, just initialize with embedded QUESTIONS
+        loadQuiz();
+      })();
+
+      // File System Access API flow (persistent handle on supported browsers)
+      let fileHandle = null;
+      let lastKnownModified = 0;
+      let autoReloadIntervalId = null;
+
+      async function readFromHandle() {
+        if (!fileHandle) return false;
+        try {
+          const file = await fileHandle.getFile();
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const ok = await loadQuestionsFromData(data);
+          if (ok) lastKnownModified = file.lastModified || Date.now();
+          try { if (ok) showToast('โหลดไฟล์จากดิสก์สำเร็จ', 'success'); } catch(e){}
+          try { if (ok) await idbSaveText(text); } catch(e){}
+          try { if (ok) setUsingFileBadge(file.name); } catch(e){}
+          // attempt to save handle for persistence across reloads
+          try { await idbSaveHandle(fileHandle); } catch (e) { /* ignore */ }
+          return ok;
+        } catch (e) {
+          console.error('readFromHandle error', e);
+          return false;
+        }
+      }
+
+      async function checkForChanges() {
+        if (!fileHandle) return false;
+        try {
+          const file = await fileHandle.getFile();
+          const last = file.lastModified || 0;
+          if (last && last !== lastKnownModified) {
+            // file changed on disk
+            const ok = await readFromHandle();
+            if (ok) try { showToast('Auto-reloaded จากไฟล์บนดิสก์', 'info'); } catch(e){}
+            return true;
+          }
+        } catch (e) {
+          console.error('checkForChanges error', e);
+        }
+        return false;
+      }
+
+      function startAutoReload(interval = 2000) {
+        stopAutoReload();
+        autoReloadIntervalId = setInterval(checkForChanges, interval);
+      }
+
+      function stopAutoReload() {
+        if (autoReloadIntervalId) {
+          clearInterval(autoReloadIntervalId);
+          autoReloadIntervalId = null;
+        }
+      }
+
+      async function openFilePickerAndLoad() {
+        // Prefer File System Access API when available
+        if (window.showOpenFilePicker) {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{
+                description: 'JSON',
+                accept: { 'application/json': ['.json'] }
+              }],
+              excludeAcceptAllOption: false,
+              multiple: false
+            });
+            fileHandle = handle;
+            // try to get read permission; request if needed
+            try {
+              const q = await (fileHandle.queryPermission ? fileHandle.queryPermission({ mode: 'read' }) : 'granted');
+              if (q !== 'granted' && fileHandle.requestPermission) {
+                await fileHandle.requestPermission({ mode: 'read' });
+              }
+            } catch (e) {
+              // ignore permission errors
+            }
+            const ok = await readFromHandle();
+              if (!ok) showToast('ไฟล์ที่เลือกไม่ใช่รูปแบบคำถามที่ถูกต้อง', 'error');
+              else {
+                try { await idbSaveText(await (await fileHandle.getFile()).text()); } catch(e){}
+                try { setUsingFileBadge((await fileHandle.getFile()).name); } catch(e){}
+              }
+            return ok;
+          } catch (e) {
+            // user cancelled or not allowed
+            return false;
+          }
+        }
+
+        // Fallback to classic file input (works on file:// and offline)
+        return new Promise((resolve) => {
+          fileInput.onchange = async (ev) => {
+            const f = ev.target.files && ev.target.files[0];
+            if (!f) { resolve(false); return; }
+            try {
+              const text = await f.text();
+              const data = JSON.parse(text);
+              const ok = await loadQuestionsFromData(data);
+              if (!ok) showToast('ไฟล์ที่เลือกไม่ใช่รูปแบบคำถามที่ถูกต้อง', 'error');
+              else {
+                try { await idbSaveText(text); } catch(e){}
+                try { setUsingFileBadge(f.name); } catch(e){}
+              }
+              resolve(ok);
+            } catch (e) {
+              showToast('ไม่สามารถอ่านไฟล์ JSON ได้', 'error');
+              resolve(false);
+            }
+          };
+          fileInput.click();
+        });
+      }
+
+      // --- IndexedDB helpers to persist file handle (only works on browsers that support cloning handles) ---
+      function openIdb() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open('exam-store', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function idbSaveHandle(handle) {
+        const db = await openIdb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('handles', 'readwrite');
+          tx.objectStore('handles').put(handle, 'examJson');
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      async function idbGetHandle() {
+        const db = await openIdb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('handles', 'readonly');
+          const req = tx.objectStore('handles').get('examJson');
+          req.onsuccess = () => { db.close(); resolve(req.result); };
+          req.onerror = () => { db.close(); reject(req.error); };
+        });
+      }
+
+      // Also persist raw JSON text as a fallback for browsers that can't persist file handles
+      async function idbSaveText(text) {
+        const db = await openIdb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('handles', 'readwrite');
+          tx.objectStore('handles').put(text, 'examJsonText');
+          tx.oncomplete = () => { db.close(); resolve(true); };
+          tx.onerror = () => { db.close(); reject(tx.error); };
+        });
+      }
+
+      async function idbGetText() {
+        const db = await openIdb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('handles', 'readonly');
+          const req = tx.objectStore('handles').get('examJsonText');
+          req.onsuccess = () => { db.close(); resolve(req.result); };
+          req.onerror = () => { db.close(); reject(req.error); };
+        });
+      }
+
+      // Try to restore saved handle on load (if supported)
+      (async function tryRestoreSavedHandle() {
+        if (!window.indexedDB) return;
+        try {
+          let restored = false;
+          if (window.showOpenFilePicker) {
+            try {
+              const saved = await idbGetHandle();
+              if (saved) {
+                fileHandle = saved;
+                // request permission if needed
+                try {
+                  const q = await (fileHandle.queryPermission ? fileHandle.queryPermission({ mode: 'read' }) : 'granted');
+                  if (q !== 'granted' && fileHandle.requestPermission) await fileHandle.requestPermission({ mode: 'read' });
+                } catch (e) { /* ignore */ }
+                const ok = await readFromHandle();
+                if (ok) {
+                  reloadBtn.style.display = 'inline-block';
+                  autoReloadLabel.style.display = 'inline-flex';
+                  autoReloadToggle.disabled = false;
+                  try { showToast('กู้การเชื่อมต่อไฟล์ที่บันทึกไว้สำเร็จ', 'success'); } catch(e){}
+                  restored = true;
+                }
+              }
+            } catch (e) {
+              // ignore handle restore errors
+            }
+          }
+
+          // If we couldn't restore a handle (or browser doesn't support it), try to load cached JSON text
+          if (!restored) {
+            try {
+              const txt = await idbGetText();
+              if (txt) {
+                try {
+                  const data = JSON.parse(txt);
+                  const ok = await loadQuestionsFromData(data);
+                  if (ok) {
+                    try { showToast('กู้คำถามจากแคชในเครื่องสำเร็จ', 'info'); } catch(e){}
+                    restored = true;
+                  }
+                } catch (e) { /* ignore parse errors */ }
+              }
+            } catch (e) {
+              // ignore
+            }
+          }
+        } catch (e) {
+          // ignore
+        }
+      })();
+
+      // Wire up the load button
+      const loadBtn = document.getElementById('load-file-btn');
+      const autoReloadLabel = document.getElementById('auto-reload-label');
+      const autoReloadToggle = document.getElementById('auto-reload-toggle');
+
+      // Toast helper
+      const toastContainer = document.getElementById('toast-container');
+      function showToast(message, type = 'info', duration = 3500) {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        toastContainer.appendChild(el);
+        // force reflow to enable transition
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => {
+          el.classList.remove('show');
+          setTimeout(() => el.remove(), 260);
+        }, duration);
+      }
+
+      const usingFileBadge = document.getElementById('using-file-badge');
+      function setUsingFileBadge(name) {
+        if (!name) { usingFileBadge.style.display = 'none'; return; }
+        usingFileBadge.textContent = `Using: ${name}`;
+        usingFileBadge.style.display = 'inline-block';
+      }
+
+      loadBtn.addEventListener('click', async () => {
+        const ok = await openFilePickerAndLoad();
+        // If we obtained a fileHandle, enable reload UI
+        if (fileHandle) {
+          reloadBtn.style.display = 'inline-block';
+          autoReloadLabel.style.display = 'inline-flex';
+          autoReloadToggle.disabled = false;
+          // default auto-reload off
+          autoReloadToggle.checked = false;
+          stopAutoReload();
+        }
+        // If fallback (file input), keep auto-reload disabled
+      });
+
+      // Provide a reload action when using File System Access API
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn';
+      reloadBtn.textContent = 'Reload from disk';
+      reloadBtn.style.display = 'none';
+      reloadBtn.addEventListener('click', async () => {
+          if (fileHandle) {
+          const ok = await readFromHandle();
+          if (!ok) showToast('ไม่สามารถโหลดคำถามจากไฟล์ได้', 'error');
+        } else {
+          // prompt user to reselect file via input fallback
+          await openFilePickerAndLoad();
+        }
+      });
+      // show reload button only when File System Access API is available after opening
+      loadBtn.after(reloadBtn);
+
+      // Auto-reload toggle behavior
+      autoReloadToggle.addEventListener('change', (e) => {
+        if (e.target.checked) {
+          if (fileHandle) startAutoReload();
+          else {
+            showToast('Auto-reload ใช้งานได้เฉพาะเมื่อเลือกไฟล์ผ่านตัวเลือกไฟล์ของเบราว์เซอร์ (File System Access API)', 'info');
+            e.target.checked = false;
+          }
+        } else {
+          stopAutoReload();
+        }
+      });
+    </script>
+  </body>
+</html>
